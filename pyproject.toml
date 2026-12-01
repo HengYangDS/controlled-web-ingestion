@@ -30,6 +30,8 @@ packages = ["src/web_ingestion"]
 [tool.uv]
 package = true
 exclude-newer = "24 hours"
+# The repository runs and is released on macOS and Linux; the lock resolves for no other system.
+environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
 
 [dependency-groups]
 dev = ["cryptography>=50.0.2", "pytest>=9.1.1", "pytest-cov>=7.1.0", "pytest-reportlog>=1.0.0"]
