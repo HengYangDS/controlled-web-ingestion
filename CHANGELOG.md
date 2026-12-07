@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to Controlled Web Ingestion are recorded here. This file follows
-[Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/), and versions follow
-[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+All notable changes to Controlled Web Ingestion are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/), and versions follow
+[Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
@@ -10,7 +10,6 @@ All notable changes to Controlled Web Ingestion are recorded here. This file fol
 
 - The Python lock resolves for macOS and Linux only, so it no longer carries Windows wheels or
   packages that neither system installs. No package version changed.
-- This changelog follows Keep a Changelog 2.0.0, which keeps the format of 1.1.0.
 
 ## [0.1.0] - 2026-11-12
 
