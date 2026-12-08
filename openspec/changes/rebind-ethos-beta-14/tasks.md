@@ -11,8 +11,9 @@
 
 ## 2. Checks
 
-- [ ] 2.1 Run the lane's gates and the projection check on 0.2.0-beta.14; done when every gate
-      passes, the `openspec` gate on OpenSpec 2.3.0 included, and the projections conform.
+- [x] 2.1 Run the lane's documentation gates and the projection check on 0.2.0-beta.14; done when
+      every documentation gate passes, the `openspec` gate on OpenSpec 2.3.0 included, and the
+      projections conform. The behavior and code-analysis gates run in the archived head's proof.
 
 ## Workflow follow-up
 
