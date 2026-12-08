@@ -21,7 +21,8 @@
 
 - [x] 2.1 State the end of the freeze in `README.md` and record the move in `CHANGELOG.md`. Done
       when the repository's formatters accept both.
-- [ ] 2.2 Run every `mise run check` command at the committed head. Done when each passes.
+- [x] 2.2 Run every `mise run check` command at the committed head. Done when each passes. All
+      nine pass on the tree of `8c26ba9`, 89 tests included.
 
 ## Workflow follow-up
 
