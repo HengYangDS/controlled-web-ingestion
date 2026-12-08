@@ -11,7 +11,7 @@ intent -> policy -> route -> acquisition -> receipt -> promotion -> bridge -> ev
 
 ## Status
 
-The repository runs ETHOS 0.2.0-beta.12 and takes the fleet's supply: the newest stable releases
+The repository runs ETHOS 0.2.0-beta.14 and takes the fleet's supply: the newest stable releases
 older than 24 hours. It was frozen from 14 November to 8 December 2026, when the owner thawed it
 for the fleet-wide supply refresh. Its lock resolves for macOS and Linux only since 1 December 2026.
 
