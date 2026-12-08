@@ -14,13 +14,13 @@ _checks: [
 _pythonVersions: ["3.12", "3.13", "3.14"]
 
 // The uv release that mise declares; the contract tests hold both projections to it.
-_uv: "0.13.7"
+_uv: "0.13.13"
 
 // Each GitLab job names one digest-pinned image; the runners allow only these images.
 _uvImages: {
-	"3.12": "ghcr.io/astral-sh/uv:\(_uv)-python3.12-trixie@sha256:2cd2db9a96f7036629ff5427e2769030dd1314bb6522a2e0999bad3f45e1dc9e"
-	"3.13": "ghcr.io/astral-sh/uv:\(_uv)-python3.13-trixie@sha256:6299696d13e91e9d58e910fca4e503e89f217229a2c4c840a11b367dc24816f4"
-	"3.14": "ghcr.io/astral-sh/uv:\(_uv)-python3.14-trixie@sha256:9335539f5fb873b1d0b0aa1885dcd2ce3cea8473d9c47c5f24ce2e00fd3a158f"
+	"3.12": "ghcr.io/astral-sh/uv:\(_uv)-python3.12-trixie@sha256:6d8621dd71c2a7b1707de1c3d45bdd450887ac1f9975ef479d26be993f6cece4"
+	"3.13": "ghcr.io/astral-sh/uv:\(_uv)-python3.13-trixie@sha256:e7fe543c7e58364a9d051fb639a972e4eefcda9ac175daac717aec35d8819b1d"
+	"3.14": "ghcr.io/astral-sh/uv:\(_uv)-python3.14-trixie@sha256:cf0677fc94d3d7b1773ff54c731f01e84b4aa7161026fe577d52925a199d0a2f"
 }
 
 _gitleaks: {
@@ -68,7 +68,7 @@ github: {
 				},
 				{
 					name: "Set up uv"
-					uses: "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2" // v10.3.3
+					uses: "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951" // v10.4.2
 					with: {
 						"enable-cache": true
 						version:        _uv

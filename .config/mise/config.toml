@@ -5,13 +5,13 @@ minimum_release_age = "24h"
 not_found_system_fallback = false
 idiomatic_version_file_enable_tools = []
 [tools]
-cue = "0.17.1"
-node = "26.13.1"
-"npm:prettier" = "3.10.1"
+cue = "0.18.0"
+node = "26.14.0"
+"npm:prettier" = "3.10.2"
 python = "3.14.10"
-ruff = "0.17.5"
+ruff = "0.17.6"
 taplo = "0.10.0"
-uv = "0.13.7"
+uv = "0.13.13"
 "github:gitleaks/gitleaks" = "8.30.1"
 [tasks.bootstrap]
 description = "Install the locked tools and synchronize the locked Python environment"
