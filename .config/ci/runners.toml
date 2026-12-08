@@ -1,0 +1,6 @@
+# What each Forge's CI runner environment provides to that Forge's own pipelines.
+# These declarations own references; they do not prove that a runner provides them.
+[[runner]]
+forge = "gitlab"
+# Every GitLab job names its image, which the runner's Docker executor runs.
+references = ["docker"]
