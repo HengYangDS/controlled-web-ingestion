@@ -11,15 +11,13 @@ _checks: [
 	{id: "topology", script: "tools/ci/check_source_topology.py"},
 ]
 
-_pythonVersions: ["3.12", "3.13", "3.14"]
+_pythonVersions: ["3.14"]
 
 // The uv release that mise declares; the contract tests hold both projections to it.
 _uv: "0.13.13"
 
 // Each GitLab job names one digest-pinned image; the runners allow only these images.
 _uvImages: {
-	"3.12": "ghcr.io/astral-sh/uv:\(_uv)-python3.12-trixie@sha256:6d8621dd71c2a7b1707de1c3d45bdd450887ac1f9975ef479d26be993f6cece4"
-	"3.13": "ghcr.io/astral-sh/uv:\(_uv)-python3.13-trixie@sha256:e7fe543c7e58364a9d051fb639a972e4eefcda9ac175daac717aec35d8819b1d"
 	"3.14": "ghcr.io/astral-sh/uv:\(_uv)-python3.14-trixie@sha256:cf0677fc94d3d7b1773ff54c731f01e84b4aa7161026fe577d52925a199d0a2f"
 }
 
@@ -133,16 +131,6 @@ gitlab: {
 			UV_CONCURRENT_DOWNLOADS: "8"
 		}
 		script: [for check in _checks {"uv run --locked --python \"python${PYTHON_VERSION}\" python \(check.script)"}]
-	}
-	"python 3.12": {
-		extends: ".python-contracts"
-		image:   _uvImages["3.12"]
-		variables: PYTHON_VERSION: "3.12"
-	}
-	"python 3.13": {
-		extends: ".python-contracts"
-		image:   _uvImages["3.13"]
-		variables: PYTHON_VERSION: "3.13"
 	}
 	"python 3.14": {
 		extends: ".python-contracts"

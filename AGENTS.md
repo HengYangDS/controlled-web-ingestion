@@ -5,7 +5,7 @@ Ingestion. It is not a standing scraping service.
 
 ## Non-negotiable boundaries
 
-- Preserve `requires-python >=3.12` without an upper bound; use the locked
+- Preserve `requires-python >=3.14` without an upper bound; use the locked
   project environment rather than global Python packages.
 - Do not persist body, HTML, Markdown, raw responses, credentials, private
   targets or account-state data in records, evidence, fixtures or Git history.

@@ -39,15 +39,21 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
         for setting in network:
             self.assertIn(setting, projection)
         images = re.findall(r"(?m)^\s+(?:image|name): (\S+)$", projection)
-        self.assertEqual(len(images), 4)
+        declaration = (root / ".config" / "ci" / "pipeline.cue").read_text(encoding="utf-8")
+        versions = re.findall(
+            r'"(\d+\.\d+)"', declaration.split("_pythonVersions:")[1].split("]")[0]
+        )
+        # One uv image per declared Python version, plus the one security image.
+        self.assertEqual(len(images), len(versions) + 1)
         pinned = re.compile(r"ghcr\.io/\S+@sha256:[0-9a-f]{64}")
         self.assertTrue(all(pinned.fullmatch(image) for image in images))
         tools = _locked_tools(root)
         uv_images = [image for image in images if image.startswith("ghcr.io/astral-sh/uv:")]
-        self.assertEqual(len(uv_images), 3)
+        self.assertEqual(len(uv_images), len(versions))
         self.assertTrue(
             all(
-                image.startswith(f"ghcr.io/astral-sh/uv:{tools['uv']}-python3.")
+                image.startswith(f"ghcr.io/astral-sh/uv:{tools['uv']}-python")
+                and any(f"-python{version}-" in image for version in versions)
                 for image in uv_images
             )
         )

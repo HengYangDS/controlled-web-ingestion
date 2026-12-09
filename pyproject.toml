@@ -4,7 +4,7 @@ dynamic = ["version"]
 description = "Policy-bound, evidence-driven controlled web ingestion"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = [
   "certifi>=2026.10.23",
   "crawl4ai>=0.9.1",

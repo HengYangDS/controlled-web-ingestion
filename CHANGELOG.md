@@ -16,6 +16,9 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
   v10.4.2 by commit. Python stays at 3.14.10.
 - The Python lock resolves for macOS and Linux only, so it no longer carries Windows wheels or
   packages that neither system installs. No package version changed.
+- The Python floor rises to 3.14: `requires-python` reads `>=3.14`, the GitHub matrix and the
+  GitLab pipelines run 3.14 alone, and `backports-zstd` leaves the lock because the 3.14 standard
+  library supplies zstd. A consumer on 3.12 or 3.13 can no longer install wib.
 
 ## [0.1.0] - 2026-11-12
 
