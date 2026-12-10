@@ -14,5 +14,6 @@
 
 ## 2. Verification
 
-- [ ] 2.1 `mise run check` passes on the lane head. Done when it reports success and
-      its test counts and duration are recorded here.
+- [x] 2.1 `mise run check` passes on the lane head. It ran at c6d1b1b under a host
+      ticket queued 10:22:40 CST: 89 tests in 6.603s, every schema, documentation,
+      format and secret check clean, 5m25s from queue to the log's last write.
