@@ -32,9 +32,10 @@ it did on 9 December.
 
 ### Point the documents at the declarations
 
-The conventions page names the formatter's column width and lets `pyproject.toml` name the
-version. The topology page's gate list and acceptance criterion name the locked matrix that
-`.config/ci/pipeline.cue` declares. The next floor change then touches the declarations only.
+The conventions page names Ruff's configuration as the owner of the formatter's target and
+`pyproject.toml` as the floor that target follows. The topology page's gate list and acceptance
+criterion name the locked matrix that `.config/ci/pipeline.cue` declares. The next floor change then
+touches the declarations only.
 
 ### Keep historical records as written
 

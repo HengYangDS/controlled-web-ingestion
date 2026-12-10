@@ -66,8 +66,9 @@ as increments:
 - Prettier formats Markdown, YAML and JSON at 100 columns with preserved
   prose wrapping and leaves embedded code examples untouched.
 - Taplo formats TOML at 100 columns.
-- Ruff formats Python at 100 columns for the Python version that `pyproject.toml`
-  declares.
+- Ruff formats Python at 100 columns for the `target-version` in
+  `.config/checks/ruff/ruff.toml`, which follows the `requires-python` floor in
+  `pyproject.toml`.
 
 OpenSpec's configuration, its specifications and each active Change belong to OpenSpec,
 and the two generated pipeline files to the CUE projection, so no formatter rewrites them.
