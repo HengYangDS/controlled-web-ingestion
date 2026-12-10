@@ -1,9 +1,0 @@
-# Patterns resolve from this directory. `.gitignore` is the other ignore file.
-# Immutable records keep their captured bytes; they are not formatter inputs.
-../../../openspec/changes/archive/
-../../../evidence/
-../../../docs/evidence/chronicle/
-../../../docs/history/
-../../../docs/plans/
-# mise writes its npm package locks.
-../../mise/locks/

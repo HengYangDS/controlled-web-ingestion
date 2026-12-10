@@ -59,28 +59,30 @@ space. The result must remain readable in raw text and stable under review.
 
 ## Formatters
 
-The ETHOS repository paradigm binds one formatter per text carrier class, each
-configured under `.config/checks/<tool>/` and run from the host installation:
+ETHOS's format ownership gives each text carrier class one formatter and runs the
+formatters that ETHOS ships, with this repository's options under `.config/checks/<tool>/`
+as increments:
 
 - Prettier formats Markdown, YAML and JSON at 100 columns with preserved
   prose wrapping and leaves embedded code examples untouched.
 - Taplo formats TOML at 100 columns.
 - Ruff formats Python at 100 columns for Python 3.12 and later.
 
-Immutable records keep their captured bytes and are not formatter inputs:
-archived OpenSpec Changes, `evidence/`, `docs/evidence/chronicle/`,
-`docs/history/` and `docs/plans/`. `.gitattributes` marks the same records,
-apart from the archived Changes that ETHOS already keeps, `linguist-vendored`,
-so the ETHOS paradigm treats them as received and leaves their layout and
-names as captured.
+OpenSpec's configuration, its specifications and each active Change belong to OpenSpec,
+and the two generated pipeline files to the CUE projection, so no formatter rewrites them.
 
-Each proof gate runs the check form from the repository root:
+Immutable records keep their captured bytes and are not formatter inputs. ETHOS keeps
+archived OpenSpec Changes itself and treats every path that `.gitattributes` marks
+`linguist-vendored` as received, leaving its layout and names as captured; that file is
+the one list of the record roots.
+
+`mise run check` checks every formatted carrier without changing files, and
+`mise run fix` applies the same formatters in an admitted ETHOS lane. The format step
+of each is one command, run from the repository root:
 
 ```bash
-prettier --config .config/checks/prettier/prettier.toml --ignore-path .gitignore --ignore-path .config/checks/prettier/prettierignore --check '**/*.{md,yaml,yml,json}'
-taplo fmt --config .config/checks/taplo/taplo.toml --check
-ruff format --config .config/checks/ruff/ruff.toml --no-cache --check .
+ethos lane format --check
+ethos lane format --apply --authorize --expect-head "$(git rev-parse HEAD)"
 ```
 
-To fix the same inputs, replace Prettier's `--check` with `--write` and drop
-`--check` from the Taplo and Ruff commands.
+The proof's `source-format` gate runs the same check on the exact head it proves.

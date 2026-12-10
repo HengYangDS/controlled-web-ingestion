@@ -6,11 +6,7 @@ not_found_system_fallback = false
 idiomatic_version_file_enable_tools = []
 [tools]
 cue = "0.18.0"
-node = "26.14.0"
-"npm:prettier" = "3.10.2"
 python = "3.14.10"
-ruff = "0.17.6"
-taplo = "0.10.0"
 uv = "0.13.13"
 "github:gitleaks/gitleaks" = "8.30.1"
 
@@ -34,16 +30,12 @@ run = [
   "uv run --locked python tools/ci/check_documentation.py",
   "uv run --locked python tools/ci/check_source_topology.py",
   "uv run --locked python tools/ci/project.py --check",
-  "prettier --config .config/checks/prettier/prettier.toml --ignore-path .gitignore --ignore-path .config/checks/prettier/prettierignore --check '**/*.{md,yaml,yml,json}'",
-  "taplo fmt --config .config/checks/taplo/taplo.toml --check",
-  "ruff format --config .config/checks/ruff/ruff.toml --no-cache --check .",
+  'ethos lane format --check --root "{{config_root}}"',
   "gitleaks git --no-banner --redact=100 --exit-code 1 .",
 ]
 [tasks.fix]
-description = "Regenerate both Forge pipelines and apply the repository formatters"
+description = "Regenerate both Forge pipelines and apply ETHOS's format ownership"
 run = [
   "uv run --locked python tools/ci/project.py --write",
-  "prettier --config .config/checks/prettier/prettier.toml --ignore-path .gitignore --ignore-path .config/checks/prettier/prettierignore --write '**/*.{md,yaml,yml,json}'",
-  "taplo fmt --config .config/checks/taplo/taplo.toml",
-  "ruff format --config .config/checks/ruff/ruff.toml --no-cache .",
+  'ethos lane format --apply --authorize --expect-head "$(git rev-parse HEAD)" --root "{{config_root}}"',
 ]

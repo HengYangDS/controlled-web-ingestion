@@ -1,27 +1,30 @@
 ## Why
 
-Two owners decide how this repository's text is formatted. `mise run check` and
-`mise run fix` run the locked Prettier directly over `**/*.{md,yaml,yml,json}`,
-excluding only the OpenSpec archive, while ETHOS — the tool this repository
-declares as its governor — owns the same decision through its format ownership:
-it leaves official OpenSpec artifacts to OpenSpec and requires asterisk emphasis
-there. On 2026-12-10 the same collision cost aigw-cli a full proof: its own check
-rewrote asterisk emphasis to underscores in an active Change's design, and
-ETHOS's OpenSpec lint then refused it.
+Two owners decide how this repository's text is formatted. `mise run check`, `mise run fix`
+and three proof gates run the locked Prettier, Taplo and Ruff directly, while ETHOS — the
+tool this repository declares as its governor — owns the same decision through its format
+ownership and already checks it in its own `source-format` gate. The two can disagree: on
+2026-12-10 aigw-cli's own Prettier step rewrote asterisk emphasis to underscores in an active
+Change's design, and ETHOS's OpenSpec lint then refused it, which cost a full proof.
 
 ## What Changes
 
-- `mise run check` replaces its Prettier step with `ethos lane format --check`.
-- `mise run fix` replaces its Prettier step with `ethos lane format --apply`, after
-  the pipeline projection it already writes.
-- **BREAKING** for contributors: `.config/checks/prettier/prettierignore` is removed
-  with the commands that read it; ETHOS's ownership decides which path each
-  formatter owns, and it still reads `.config/checks/prettier/prettier.toml`.
+- `mise run check` replaces its Prettier, Taplo and Ruff steps with
+  `ethos lane format --check`.
+- `mise run fix` replaces the same three steps with `ethos lane format --apply`, after the
+  pipeline projection it already writes.
+- `.ethos/profile.toml` drops the three repository format gates; ETHOS's `source-format`
+  gate remains the proof's format check.
+- Mise no longer installs `node`, `npm:prettier`, `ruff` or `taplo`: nothing in this
+  repository runs them afterwards, because ETHOS ships its own. Their lock entries and the
+  npm package lock that mise wrote for Prettier go with them.
+- **BREAKING** for contributors: `.config/checks/prettier/prettierignore` is removed. With
+  the package lock gone it excludes nothing ETHOS would format; ETHOS still reads
+  `prettier.toml`, `taplo.toml` and `ruff.toml` as this repository's increments.
 - `CHANGELOG.md` records the change under `[Unreleased]`.
 
-Out of scope: hosted CI, which runs four Python checks and gitleaks and has never run
-the formatter; Taplo and Ruff, which format TOML and Python and keep their steps; the
-product's behaviour.
+Out of scope: hosted CI, which runs four Python checks and gitleaks and has never run a
+formatter; the product's behaviour.
 
 ## Capabilities
 
@@ -36,6 +39,7 @@ None: this changes how the repository checks itself, not what it does.
 
 ## Impact
 
-`.config/mise/config.toml`, `.config/checks/prettier/prettierignore` (removed) and the
-documents that name them. ETHOS's check read 104 files here on 2026-12-10 with no
-change written.
+`.config/mise/config.toml`, `.config/mise/mise.lock`, `.config/mise/locks/`,
+`.config/checks/prettier/prettierignore` (removed), `.config/checks/taplo/taplo.toml`,
+`.ethos/profile.toml`, `tests/contract/test_documentation_format.py`,
+`docs/reference/conventions.md` and `CHANGELOG.md`.
