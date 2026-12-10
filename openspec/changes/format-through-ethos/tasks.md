@@ -11,11 +11,12 @@
 - [x] 1.4 Mise installs none of `node`, `npm:prettier`, `ruff` or `taplo`. Done when
       `.config/mise/config.toml` and `.config/mise/mise.lock` name none of them and
       `.config/mise/locks/` holds no file.
-- [x] 1.5 `.config/checks/prettier/prettierignore` is removed and no tracked file outside
-      the OpenSpec archive and the record roots names it. Done when a repository search
-      finds none.
-- [x] 1.6 `tests/contract/test_documentation_format.py` no longer reads the ignore file, and
-      `docs/reference/conventions.md` describes formatting through ETHOS. Done when both
+- [ ] 1.5 `.config/checks/prettier/prettierignore` is removed and no tracked file outside this
+      Change, `CHANGELOG.md` and the archive names it. Done when a repository search finds
+      none.
+- [ ] 1.6 `tests/contract/test_documentation_format.py` no longer reads the ignore file and
+      still refuses a record root whose files `.gitattributes` does not mark `linguist-vendored`,
+      and `docs/reference/conventions.md` describes formatting through ETHOS. Done when both
       say so.
 - [x] 1.7 `CHANGELOG.md` records the change under `[Unreleased]`. Done when it reads so.
 

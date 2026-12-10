@@ -1,4 +1,5 @@
 import importlib.util
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -9,9 +10,37 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC and SPEC.loader
 CHECK_DOCUMENTATION = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK_DOCUMENTATION)
+# ETHOS leaves a path carrying linguist-vendored as received, so these roots are the records
+# whose captured bytes and names no formatter may rewrite. The archive is ETHOS's own.
+VENDORED_ROOTS = ("evidence/", "docs/evidence/chronicle/", "docs/history/", "docs/plans/")
+
+
+def unvendored(paths):
+    """Return the paths whose Git attributes do not set linguist-vendored."""
+    fields = subprocess.run(
+        ["git", "check-attr", "-z", "--stdin", "linguist-vendored"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        input=b"".join(path.encode() + b"\0" for path in paths),
+    ).stdout.split(b"\0")
+    return [
+        fields[index].decode()
+        for index in range(0, len(fields) - 1, 3)
+        if fields[index + 2] != b"set"
+    ]
 
 
 class DocumentationFormatTests(unittest.TestCase):
+    def test_record_roots_keep_their_bytes_as_received(self):
+        for root in VENDORED_ROOTS:
+            listed = subprocess.run(
+                ["git", "ls-files", "-z", "--", root], cwd=ROOT, check=True, capture_output=True
+            ).stdout.decode()
+            records = [path for path in listed.split("\0") if path]
+            self.assertTrue(records, root)
+            self.assertEqual(unvendored(records), [], root)
+
     def test_tracked_text_layout_passes_repository_policy(self):
         failures = [
             failure

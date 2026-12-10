@@ -36,6 +36,6 @@ run = [
 [tasks.fix]
 description = "Regenerate both Forge pipelines and apply ETHOS's format ownership"
 run = [
-  "uv run --locked python tools/ci/project.py --write",
   'ethos lane format --apply --authorize --expect-head "$(git rev-parse HEAD)" --root "{{config_root}}"',
+  "uv run --locked python tools/ci/project.py --write",
 ]

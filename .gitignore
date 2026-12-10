@@ -4,7 +4,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
-.ruff_cache/
 
 # Disposable Firecrawl execution state and body-redacted local run outputs.
 # Curated evidence belongs under evidence/; raw per-run output stays local.

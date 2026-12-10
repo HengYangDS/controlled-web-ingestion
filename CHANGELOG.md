@@ -16,14 +16,15 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
   `ethos lane format --check` and `mise run fix` runs `ethos lane format --apply` in place of
   their Prettier, Taplo and Ruff steps, and the proof drops its three repository format gates
   for ETHOS's `source-format`. Mise no longer installs `node`, `npm:prettier`, `ruff` or
-  `taplo`, and `.config/checks/prettier/prettierignore` is removed; `.gitattributes` alone
-  names the immutable record roots. No product behavior changes.
+  `taplo`, and `.config/checks/prettier/prettierignore` is removed; `.gitattributes` is now the
+  one list of the vendored roots. OpenSpec's configuration, its specifications and the active
+  Changes are no longer rewritten by a formatter, so no format check covers them; OpenSpec
+  validation judges structure, not layout. No product behavior changes.
 - The supply moves to the newest stable releases older than 24 hours, ending the freeze of 14
   November: the Python lock updates 34 packages and drops four that upstream no longer needs
   (`courlan` 1.5.0 drops `babel` and `tld`; `trafilatura` 2.4.0 drops `justext`, which brought
-  `lxml-html-clean`); Mise moves `cue` 0.18.0, `node` 26.14.0, Prettier 3.10.2, Ruff 0.17.6 and
-  uv 0.13.13; the GitLab job images move to uv 0.13.13 by digest and `astral-sh/setup-uv` to
-  v10.4.2 by commit. Python stays at 3.14.10.
+  `lxml-html-clean`); Mise moves `cue` 0.18.0 and uv 0.13.13; the GitLab job images move to
+  uv 0.13.13 by digest and `astral-sh/setup-uv` to v10.4.2 by commit. Python stays at 3.14.10.
 - The Python lock resolves for macOS and Linux only, so it no longer carries Windows wheels or
   packages that neither system installs. No package version changed.
 - The Mise lock's Python moves from python-build-standalone build 20261026 to 20261201, still

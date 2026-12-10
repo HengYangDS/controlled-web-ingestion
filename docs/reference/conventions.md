@@ -70,11 +70,14 @@ as increments:
 
 OpenSpec's configuration, its specifications and each active Change belong to OpenSpec,
 and the two generated pipeline files to the CUE projection, so no formatter rewrites them.
+ETHOS's Markdown lint still checks the spacing and emphasis of the OpenSpec Markdown, the
+projection check still regenerates the pipeline files, and no check judges the OpenSpec
+carriers' layout.
 
 Immutable records keep their captured bytes and are not formatter inputs. ETHOS keeps
 archived OpenSpec Changes itself and treats every path that `.gitattributes` marks
-`linguist-vendored` as received, leaving its layout and names as captured; that file is
-the one list of the record roots.
+`linguist-vendored` as received, leaving its layout and names as captured; `.gitattributes`
+is the one list of those vendored roots.
 
 `mise run check` checks every formatted carrier without changing files, and
 `mise run fix` applies the same formatters in an admitted ETHOS lane. The format step
