@@ -13,6 +13,16 @@ ruff = "0.17.6"
 taplo = "0.10.0"
 uv = "0.13.13"
 "github:gitleaks/gitleaks" = "8.30.1"
+
+# ETHOS governs this repository through .ethos/; this row declares the release it runs.
+[tools."http:ethos"]
+version = "0.2.0-beta.14"
+
+[tools."http:ethos".platforms]
+linux-arm64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.14/ethos-0.2.0-beta.14-linux-arm64.tar.gz", checksum = "sha256:e8f7d48de447a61a5a8275944fcf1198241168101d36399e844e5c9d909d750a", bin_path = "ethos/bin" }
+linux-x64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.14/ethos-0.2.0-beta.14-linux-x64.tar.gz", checksum = "sha256:1519aa556329560f935b3396d8e478aa6ee98f13733e1b0fbafcf46b4c778aac", bin_path = "ethos/bin" }
+macos-arm64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.14/ethos-0.2.0-beta.14-macos-arm64.tar.gz", checksum = "sha256:50da652009625bafc9fc942bac1039783d76c9e4db90972ee301996bd1ff2aee", bin_path = "ethos/bin" }
+
 [tasks.bootstrap]
 description = "Install the locked tools and synchronize the locked Python environment"
 run = ["mise install --locked", "uv sync --locked"]

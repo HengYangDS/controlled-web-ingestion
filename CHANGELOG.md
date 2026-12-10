@@ -8,6 +8,10 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- The repository declares the ETHOS release that governs it: `.config/mise/config.toml`
+  names `http:ethos` 0.2.0-beta.14 with its three platform rows and published
+  checksums, and `.ethos/profile.toml` lists that path and this file among the paths a
+  Change may touch. No product behavior changes.
 - The supply moves to the newest stable releases older than 24 hours, ending the freeze of 14
   November: the Python lock updates 34 packages and drops four that upstream no longer needs
   (`courlan` 1.5.0 drops `babel` and `tld`; `trafilatura` 2.4.0 drops `justext`, which brought
