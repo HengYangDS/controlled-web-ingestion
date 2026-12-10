@@ -105,7 +105,7 @@ def _python_module_definition_starts(path: Path, lines: list[str]) -> list[int]:
                 ):
                     starts.append(_module_definition_start(lines, token.start[0]))
             return starts
-    except (SyntaxError, tokenize.TokenError, UnicodeDecodeError):
+    except SyntaxError, tokenize.TokenError, UnicodeDecodeError:
         return []
 
 

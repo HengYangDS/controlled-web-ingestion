@@ -134,7 +134,7 @@ def published_ports() -> list[str]:
 
 
 @contextmanager
-def _terminate_as_exit() -> Generator[None, None, None]:
+def _terminate_as_exit() -> Generator[None]:
     """Turn SIGTERM into SystemExit so teardown runs; only the main thread owns signals."""
     if threading.current_thread() is not threading.main_thread():
         yield
@@ -151,9 +151,7 @@ def _terminate_as_exit() -> Generator[None, None, None]:
 
 
 @contextmanager
-def firecrawl_runtime(
-    *, startup_timeout_seconds: int = STARTUP_TIMEOUT_SECONDS
-) -> Generator[str, None, None]:
+def firecrawl_runtime(*, startup_timeout_seconds: int = STARTUP_TIMEOUT_SECONDS) -> Generator[str]:
     """Yield the loopback endpoint of one fresh topology, then remove it and prove it is gone."""
     verify_reviewed_images()
     if any(project_resources().values()):

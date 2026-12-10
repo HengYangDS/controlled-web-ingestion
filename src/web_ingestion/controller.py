@@ -50,7 +50,7 @@ class IngestionController:
         ):
             try:
                 record = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
+            except OSError, json.JSONDecodeError:
                 continue
             if record.get("content_sha256") == digest:
                 return True

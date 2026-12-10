@@ -131,7 +131,7 @@ class FirecrawlClient:
             self._request(
                 "DELETE", f"/v1/crawl/{crawl_id}", timeout_seconds=min(5.0, self.timeout_seconds)
             )
-        except (OSError, RuntimeError, ValueError):
+        except OSError, RuntimeError, ValueError:
             return
 
     def cancel(self, crawl_id: str) -> None:

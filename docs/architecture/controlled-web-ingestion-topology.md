@@ -198,7 +198,7 @@ The repository owns its domain gates:
 
 - policy and redaction contract;
 - system schema validation;
-- Python 3.12/3.13/3.14 matrix;
+- the locked Python matrix that `.config/ci/pipeline.cue` declares;
 - Firecrawl provenance;
 - authorized runtime validation and teardown;
 - GitHub Actions and GitLab hosted observations, both distinct from local
@@ -241,7 +241,7 @@ The reorganization is accepted only when all are true:
 3. Existing safety behavior is preserved: private targets, redirect pivots,
    robots denial, bad MIME, duplicate promotion, result-target drift and page
    budget overruns remain fail-closed.
-4. The locked Python 3.12, 3.13 and 3.14 matrix is green; shell, Gitleaks,
+4. The locked Python matrix that the pipeline declares is green; shell, Gitleaks,
    documentation and schema gates are green.
 5. The explicit Firecrawl runtime validation completes its authorized workload,
    provenance, private-loopback recovery and zero-resource teardown checks.

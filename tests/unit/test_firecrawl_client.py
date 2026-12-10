@@ -8,7 +8,7 @@ from typing import cast
 
 class _FirecrawlHandler(BaseHTTPRequestHandler):
     @property
-    def fixture(self) -> "_FirecrawlServer":
+    def fixture(self) -> _FirecrawlServer:
         return cast("_FirecrawlServer", self.server)
 
     def log_message(self, format, *args):  # noqa: A003 - suppress test-server logs
