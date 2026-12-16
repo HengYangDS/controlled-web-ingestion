@@ -9,8 +9,11 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 ### Changed
 
 - The repository declares the ETHOS release that governs it: `.config/mise/config.toml`
-  names `http:ethos` 0.2.0-beta.14 with its three platform rows and published
-  checksums, and `.ethos/profile.toml` lists that path and this file among the paths a
+  pins `github:HengYangDS/ethos` 0.2.0-beta.14 with `locked_verify_provenance` on, in
+  place of the `http:ethos` table that adoption now reports as a conflict; an install
+  checks each archive against its GitHub artifact attestation as well as its published
+  digest, and the lock records `provenance = "github-attestations"` for all three
+  platforms. `.ethos/profile.toml` lists that path and this file among the paths a
   Change may touch. No product behavior changes.
 - Formatting has one owner, ETHOS's format ownership: `mise run check` runs
   `ethos lane format --check` and `mise run fix` runs `ethos lane format --apply` in place of
