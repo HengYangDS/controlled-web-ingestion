@@ -12,21 +12,31 @@ The ETHOS `positive-contract` scan read 8 lines in 3 files at `1bfc7335b` on 19 
 the environment variable name, a host path prefix and two shell commands the projections must not
 carry), `tests/contract/test_ethos_boundary.py` lines 77 and 78 (two product-import forms the
 runtime must not contain) and `tests/contract/test_source_topology.py` line 34 (a shell command the
-GitLab projection must not carry).
+GitLab projection must not carry). Two neighbouring command absence lines that the new equalities
+subsume, `test_ci_runtime_bootstrap.py` line 103 and `test_source_topology.py` line 33
+(`assertNotIn("unittest discover", projection)`), go with them.
 
 ## What Changes
 
-- `tests/contract/test_ci_runtime_bootstrap.py`: the runner-command assertion names the exact
-  command `run_tests.py` builds with the resolved runtime interpreter; each Forge projection's
-  environment-variable name set and the GitHub run command list equal the complete accepted set; the
-  host path and shell command absence checks are deleted where the command equality now covers them.
+- `tests/contract/test_ci_runtime_bootstrap.py`: the runner-command assertion parses
+  `tools/ci/run_tests.py` with `ast` and requires its `commands` list to equal the one accepted
+  command built with the resolved runtime interpreter; both Forge projections are read with the
+  strict YAML-subset reader in `tests/contract/_ci_projection.py` and each job's structure, exact
+  environment variable map and step key sets equal the accepted declaration; the GitHub `run:`
+  command list equals the complete accepted list; the `tools/ci` file list equals the five owner
+  tools. The host path, shell command and environment-name absence checks are deleted where the
+  equalities now cover them.
 - `tests/contract/test_ethos_boundary.py`: the runtime import boundary becomes one equality between
   the AST-collected absolute import set of `src/web_ingestion/**/*.py` and the accepted allowlist of
-  modules (the standard library and the two declared packages); an ETHOS product import is outside
-  that allowlist.
-- `tests/contract/test_source_topology.py`: the GitLab projection's `script:` entries equal the
-  exact declared owner and gitleaks command list; its command absence assertions fold into that
-  equality.
+  modules (the standard library and the two runtime dependencies the package imports, `certifi`
+  and `trafilatura`); an ETHOS product import is outside that allowlist.
+- `tests/contract/test_source_topology.py`: the GitLab projection is read with the same strict
+  reader and its `script:` entries in both jobs equal the exact declared owner and gitleaks command
+  lists; its command absence assertions fold into that equality, and the redundant text-matching
+  test over both planes is removed because the equalities subsume it.
+- `tests/contract/_ci_projection.py` (new): a small reader for the YAML subset that the renderer
+  emits, raising on any construct outside it so a layout or syntax change fails instead of being
+  silently skipped.
 - No source, schema, gate, pipeline model or specification changes: the tests only state the
   contracts positively.
 

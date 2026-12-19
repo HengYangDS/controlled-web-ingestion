@@ -70,8 +70,9 @@ class EthosAdopterBoundaryTests(unittest.TestCase):
         )
 
     def test_runtime_imports_only_the_declared_module_allowlist(self):
-        # The runtime is independent of the ETHOS product: its absolute top-level imports are
-        # exactly the standard library and the two declared packages, certifi and trafilatura.
+        # The runtime is independent of the ETHOS product and of undeclared dependencies: its
+        # absolute top-level imports are exactly the standard library and the two runtime
+        # dependencies it imports, certifi and trafilatura.
         root = Path(__file__).resolve().parents[2]
         imported = set()
         for path in (root / "src" / "web_ingestion").rglob("*.py"):

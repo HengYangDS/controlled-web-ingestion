@@ -1,7 +1,10 @@
+import ast
 import re
 import tomllib
 import unittest
 from pathlib import Path
+
+from ._ci_projection import parse_projection
 
 
 def _locked_tools(root):
@@ -13,13 +16,45 @@ def _locked_tools(root):
 class CiRuntimeBootstrapTests(unittest.TestCase):
     def test_ci_runs_owner_commands_through_locked_uv(self):
         root = Path(__file__).resolve().parents[2]
-        self.assertFalse(any((root / "tools" / "ci").rglob("*.sh")))
+        self.assertEqual(
+            sorted(path.name for path in (root / "tools" / "ci").iterdir()),
+            [
+                "check_documentation.py",
+                "check_source_topology.py",
+                "project.py",
+                "run_tests.py",
+                "validate_schemas.py",
+            ],
+        )
         runner = root / "tools" / "ci" / "run_tests.py"
         runner_text = runner.read_text(encoding="utf-8")
         self.assertIn("sys.executable", runner_text)
-        self.assertIn(
-            '[runtime_python, "-m", "unittest", "discover", "-s", str(ROOT / "tests"), "-v"]',
-            runner_text,
+        main = next(
+            node
+            for node in ast.parse(runner_text).body
+            if isinstance(node, ast.FunctionDef) and node.name == "main"
+        )
+        commands = next(
+            node.value
+            for node in ast.walk(main)
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "commands" for target in node.targets
+            )
+        )
+        self.assertEqual(
+            [[ast.unparse(element) for element in command.elts] for command in commands.elts],
+            [
+                [
+                    "runtime_python",
+                    "'-m'",
+                    "'unittest'",
+                    "'discover'",
+                    "'-s'",
+                    "str(ROOT / 'tests')",
+                    "'-v'",
+                ]
+            ],
         )
         profile = tomllib.loads((root / ".ethos" / "profile.toml").read_text(encoding="utf-8"))
         python_gates = [
@@ -28,33 +63,54 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             if gate.get("command", [])[:5] == ["uv", "run", "--locked", "--offline", "python"]
         ]
         self.assertEqual(len(python_gates), 5)
-        projection = (root / ".gitlab-ci.yml").read_text(encoding="utf-8")
+
+        gitlab = parse_projection((root / ".gitlab-ci.yml").read_text(encoding="utf-8"))
         self.assertEqual(
-            projection.count('uv run --locked --python "python${PYTHON_VERSION}" python'), 4
+            set(gitlab),
+            {"workflow", "stages", "default", ".python-contracts", "python 3.14", "security"},
         )
-        self.assertIn("UV_PYTHON_DOWNLOADS: never", projection)
+        self.assertEqual(gitlab["stages"], ["verify"])
+        self.assertEqual(gitlab["default"], {"tags": ["$WIB_CI_RUNNER_TAG"]})
         self.assertEqual(
-            set(re.findall(r"(?m)^\s+([A-Z][A-Z0-9_]+):", projection)),
+            gitlab["workflow"],
             {
-                "UV_PYTHON_DOWNLOADS",
-                "UV_CACHE_DIR",
-                "UV_LINK_MODE",
-                "UV_HTTP_RETRIES",
-                "UV_HTTP_TIMEOUT",
-                "UV_CONCURRENT_DOWNLOADS",
-                "PYTHON_VERSION",
-                "GIT_DEPTH",
-                "WIB_CI_RUNNER_TAG",
+                "rules": [
+                    {
+                        "if": '$CI_PIPELINE_SOURCE != "push" && $CI_PIPELINE_SOURCE != "web"',
+                        "when": "never",
+                    },
+                    {
+                        "if": '$CI_COMMIT_REF_PROTECTED == "true"',
+                        "variables": {"WIB_CI_RUNNER_TAG": "ci-linux-arm64-container-protected"},
+                    },
+                    {"variables": {"WIB_CI_RUNNER_TAG": "ci-linux-arm64-container"}},
+                ]
             },
         )
-        network = (
-            'UV_HTTP_RETRIES: "10"',
-            'UV_HTTP_TIMEOUT: "120"',
-            'UV_CONCURRENT_DOWNLOADS: "8"',
+        contracts = gitlab[".python-contracts"]
+        self.assertEqual(set(contracts), {"stage", "variables", "script"})
+        self.assertEqual(contracts["stage"], "verify")
+        self.assertEqual(
+            contracts["variables"],
+            {
+                "UV_PYTHON_DOWNLOADS": "never",
+                "UV_CACHE_DIR": "/cache/uv",
+                "UV_LINK_MODE": "copy",
+                "UV_HTTP_RETRIES": "10",
+                "UV_HTTP_TIMEOUT": "120",
+                "UV_CONCURRENT_DOWNLOADS": "8",
+            },
         )
-        for setting in network:
-            self.assertIn(setting, projection)
-        images = re.findall(r"(?m)^\s+(?:image|name): (\S+)$", projection)
+        python_job = gitlab["python 3.14"]
+        self.assertEqual(set(python_job), {"extends", "image", "variables"})
+        self.assertEqual(python_job["extends"], ".python-contracts")
+        self.assertEqual(python_job["variables"], {"PYTHON_VERSION": "3.14"})
+        security = gitlab["security"]
+        self.assertEqual(set(security), {"stage", "image", "variables", "script"})
+        self.assertEqual(security["stage"], "verify")
+        self.assertEqual(security["variables"], {"GIT_DEPTH": "0"})
+        self.assertEqual(security["image"]["entrypoint"], [""])
+        images = [python_job["image"], security["image"]["name"]]
         declaration = (root / ".config" / "ci" / "pipeline.cue").read_text(encoding="utf-8")
         versions = re.findall(
             r'"(\d+\.\d+)"', declaration.split("_pythonVersions:")[1].split("]")[0]
@@ -74,58 +130,94 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             )
         )
         gitleaks = tools["github:gitleaks/gitleaks"]
-        self.assertIn(f"ghcr.io/gitleaks/gitleaks:v{gitleaks}@sha256:", projection)
-        self.assertIn('if: $CI_COMMIT_REF_PROTECTED == "true"', projection)
-        self.assertIn("WIB_CI_RUNNER_TAG: ci-linux-arm64-container-protected", projection)
-        self.assertIn("WIB_CI_RUNNER_TAG: ci-linux-arm64-container\n", projection)
-        self.assertIn("    - $WIB_CI_RUNNER_TAG", projection)
-        self.assertIn("gitleaks version", projection)
-        self.assertIn("gitleaks git --no-banner --redact=100 --exit-code 1 .", projection)
+        self.assertTrue(
+            security["image"]["name"].startswith(f"ghcr.io/gitleaks/gitleaks:v{gitleaks}@sha256:")
+        )
 
     def test_github_actions_is_an_independent_pinned_ci_plane(self):
         root = Path(__file__).resolve().parents[2]
         workflow = root / ".github" / "workflows" / "verify.yml"
-        self.assertTrue(workflow.is_file())
-        projection = workflow.read_text(encoding="utf-8")
+        projection = parse_projection(workflow.read_text(encoding="utf-8"))
+        self.assertEqual(set(projection), {"name", "on", "permissions", "concurrency", "jobs"})
+        self.assertEqual(projection["name"], "Verify")
         # Every ref that ETHOS publishes starts a run: the accepted branch, the release branch and
         # each proposal; the candidate role stays local.
-        self.assertIn(
-            '"on":\n  push:\n    branches:\n      - dev\n      - main\n      - proposal/**\n'
-            "  pull_request:\n    branches:\n      - dev\n      - main\n",
-            projection,
-        )
-        self.assertNotIn("candidate/", projection)
-        self.assertIn("workflow_dispatch:", projection)
-        self.assertIn("permissions:", projection)
-        self.assertIn("contents: read", projection)
-        actions = re.findall(r"(?m)^\s+uses: (\S+)$", projection)
-        self.assertEqual(len(actions), 5)
-        pinned = re.compile(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}")
-        self.assertTrue(all(pinned.fullmatch(action) for action in actions))
-        tools = _locked_tools(root)
-        self.assertIn(f"version: {tools['uv']}\n", projection)
-        gitleaks = tools["github:gitleaks/gitleaks"]
-        self.assertIn(f"GITLEAKS_VERSION: {gitleaks}\n", projection)
-        self.assertIn("gitleaks git --no-banner --redact=100 --exit-code 1 .", projection)
-        self.assertNotIn("@v", projection)
-        self.assertIn("tools/ci/run_tests.py", projection)
-        self.assertIn("tools/ci/validate_schemas.py", projection)
-        self.assertIn("tools/ci/check_documentation.py", projection)
-        self.assertIn("tools/ci/check_source_topology.py", projection)
-        self.assertEqual(projection.count("uv run --locked --python python python"), 5)
-        self.assertIn("build/runtime/tool-cache/uv", projection)
         self.assertEqual(
-            set(re.findall(r"(?m)^\s+([A-Z][A-Z0-9_]+):", projection)),
+            projection["on"],
             {
-                "UV_NO_MANAGED_PYTHON",
-                "UV_CACHE_DIR",
-                "PIP_DISABLE_PIP_VERSION_CHECK",
-                "GITHUB_TOKEN",
-                "GITLEAKS_VERSION",
+                "push": {"branches": ["dev", "main", "proposal/**"]},
+                "pull_request": {"branches": ["dev", "main"]},
+                "workflow_dispatch": {},
             },
         )
+        self.assertEqual(projection["permissions"], {"contents": "read"})
         self.assertEqual(
-            re.findall(r"(?m)^\s+run: (.+)$", projection),
+            projection["concurrency"],
+            {
+                "group": "verify-${{ github.workflow }}-${{ github.ref }}",
+                "cancel-in-progress": False,
+            },
+        )
+        jobs = projection["jobs"]
+        self.assertEqual(set(jobs), {"python-contracts", "security"})
+        python_contracts = jobs["python-contracts"]
+        self.assertEqual(set(python_contracts), {"name", "runs-on", "strategy", "steps"})
+        self.assertEqual(python_contracts["runs-on"], "ubuntu-24.04")
+        self.assertEqual(
+            python_contracts["strategy"],
+            {"fail-fast": False, "matrix": {"python-version": ["3.14"]}},
+        )
+        security = jobs["security"]
+        self.assertEqual(set(security), {"name", "runs-on", "steps"})
+        self.assertEqual(security["runs-on"], "ubuntu-24.04")
+        python_steps = python_contracts["steps"]
+        security_steps = security["steps"]
+        self.assertEqual(
+            [set(step) for step in python_steps],
+            [
+                {"name", "uses"},
+                {"name", "uses", "with"},
+                {"name", "uses", "with"},
+                *({"name", "env", "run"} for _ in range(5)),
+            ],
+        )
+        self.assertEqual(
+            [set(step) for step in security_steps],
+            [
+                {"name", "uses", "with"},
+                {"name", "uses", "env"},
+                {"name", "run"},
+                {"name", "run"},
+            ],
+        )
+        uses = [step["uses"] for step in python_steps + security_steps if "uses" in step]
+        self.assertEqual(len(uses), 5)
+        pinned = re.compile(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}")
+        self.assertTrue(all(pinned.fullmatch(action) for action in uses))
+        tools = _locked_tools(root)
+        self.assertEqual(
+            python_steps[1]["with"], {"python-version": "${{ matrix.python-version }}"}
+        )
+        self.assertEqual(python_steps[2]["with"], {"enable-cache": True, "version": tools["uv"]})
+        self.assertEqual(security_steps[0]["with"], {"fetch-depth": 0})
+        gitleaks = tools["github:gitleaks/gitleaks"]
+        self.assertEqual(
+            security_steps[1]["env"],
+            {"GITHUB_TOKEN": "${{ secrets.GITHUB_TOKEN }}", "GITLEAKS_VERSION": gitleaks},
+        )
+        self.assertEqual(
+            [step["env"] for step in python_steps if "env" in step],
+            [
+                {
+                    "UV_NO_MANAGED_PYTHON": "1",
+                    "UV_CACHE_DIR": "${{ github.workspace }}/build/runtime/tool-cache/uv",
+                    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                }
+            ]
+            * 5,
+        )
+        self.assertEqual(
+            [step["run"] for step in python_steps + security_steps if "run" in step],
             [
                 "uv run --locked --python python python --version",
                 "uv run --locked --python python python tools/ci/run_tests.py",
