@@ -17,7 +17,7 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
     def test_ci_runs_owner_commands_through_locked_uv(self):
         root = Path(__file__).resolve().parents[2]
         self.assertEqual(
-            sorted(path.name for path in (root / "tools" / "ci").iterdir()),
+            sorted(path.name for path in (root / "tools" / "ci").iterdir() if path.is_file()),
             [
                 "check_documentation.py",
                 "check_source_topology.py",
