@@ -1,3 +1,4 @@
+import ast
 import tomllib
 import unittest
 from pathlib import Path
@@ -68,14 +69,48 @@ class EthosAdopterBoundaryTests(unittest.TestCase):
             (root / "openspec" / "changes" / "2026-07-15-governance-closeout").exists()
         )
 
-    def test_runtime_remains_independent_of_ethos_product_imports(self):
+    def test_runtime_imports_only_the_declared_module_allowlist(self):
+        # The runtime is independent of the ETHOS product: its absolute top-level imports are
+        # exactly the standard library and the two declared packages, certifi and trafilatura.
         root = Path(__file__).resolve().parents[2]
-        runtime = "\n".join(
-            path.read_text(encoding="utf-8")
-            for path in (root / "src" / "web_ingestion").rglob("*.py")
+        imported = set()
+        for path in (root / "src" / "web_ingestion").rglob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Import):
+                    imported.update(alias.name.split(".")[0] for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                    imported.add(node.module.split(".")[0])
+        self.assertEqual(
+            imported,
+            {
+                "__future__",
+                "argparse",
+                "certifi",
+                "collections",
+                "contextlib",
+                "dataclasses",
+                "datetime",
+                "hashlib",
+                "ipaddress",
+                "json",
+                "os",
+                "pathlib",
+                "posixpath",
+                "re",
+                "secrets",
+                "signal",
+                "socket",
+                "ssl",
+                "subprocess",
+                "sys",
+                "tempfile",
+                "threading",
+                "time",
+                "trafilatura",
+                "typing",
+                "urllib",
+            },
         )
-        self.assertNotIn("import ethos", runtime)
-        self.assertNotIn("from ethos", runtime)
 
 
 if __name__ == "__main__":

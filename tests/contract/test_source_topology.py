@@ -25,13 +25,30 @@ class SourceTopologyTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(path.is_file())
         projection = (root / ".gitlab-ci.yml").read_text(encoding="utf-8")
-        self.assertIn("tools/ci/run_tests.py", projection)
-        self.assertIn("tools/ci/validate_schemas.py", projection)
-        self.assertIn("tools/ci/check_documentation.py", projection)
-        self.assertIn("tools/ci/check_source_topology.py", projection)
-        self.assertIn("gitleaks git --no-banner --redact=100 --exit-code 1 .", projection)
-        self.assertNotIn("unittest discover", projection)
-        self.assertNotIn("bash -n", projection)
+        entries = []
+        in_script = False
+        for line in projection.splitlines():
+            if line.strip() == "script:":
+                in_script = True
+            elif in_script and line.startswith("    - "):
+                entries.append(line[6:])
+            elif in_script:
+                in_script = False
+        self.assertEqual(
+            entries,
+            [
+                'uv run --locked --python "python${PYTHON_VERSION}" python tools/ci/run_tests.py',
+                'uv run --locked --python "python${PYTHON_VERSION}" python '
+                "tools/ci/validate_schemas.py",
+                'uv run --locked --python "python${PYTHON_VERSION}" python '
+                "tools/ci/check_documentation.py",
+                'uv run --locked --python "python${PYTHON_VERSION}" python '
+                "tools/ci/check_source_topology.py",
+                'git config --global --add safe.directory "$CI_PROJECT_DIR"',
+                "gitleaks version",
+                "gitleaks git --no-banner --redact=100 --exit-code 1 .",
+            ],
+        )
 
     def test_both_hosted_ci_planes_are_repository_owned(self):
         root = Path(__file__).resolve().parents[2]

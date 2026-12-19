@@ -17,7 +17,10 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
         runner = root / "tools" / "ci" / "run_tests.py"
         runner_text = runner.read_text(encoding="utf-8")
         self.assertIn("sys.executable", runner_text)
-        self.assertNotIn('[args.python, "-m", "unittest"', runner_text)
+        self.assertIn(
+            '[runtime_python, "-m", "unittest", "discover", "-s", str(ROOT / "tests"), "-v"]',
+            runner_text,
+        )
         profile = tomllib.loads((root / ".ethos" / "profile.toml").read_text(encoding="utf-8"))
         python_gates = [
             gate
@@ -30,7 +33,20 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             projection.count('uv run --locked --python "python${PYTHON_VERSION}" python'), 4
         )
         self.assertIn("UV_PYTHON_DOWNLOADS: never", projection)
-        self.assertNotIn("UV_PROJECT_ENVIRONMENT", projection)
+        self.assertEqual(
+            set(re.findall(r"(?m)^\s+([A-Z][A-Z0-9_]+):", projection)),
+            {
+                "UV_PYTHON_DOWNLOADS",
+                "UV_CACHE_DIR",
+                "UV_LINK_MODE",
+                "UV_HTTP_RETRIES",
+                "UV_HTTP_TIMEOUT",
+                "UV_CONCURRENT_DOWNLOADS",
+                "PYTHON_VERSION",
+                "GIT_DEPTH",
+                "WIB_CI_RUNNER_TAG",
+            },
+        )
         network = (
             'UV_HTTP_RETRIES: "10"',
             'UV_HTTP_TIMEOUT: "120"',
@@ -63,7 +79,6 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
         self.assertIn("WIB_CI_RUNNER_TAG: ci-linux-arm64-container-protected", projection)
         self.assertIn("WIB_CI_RUNNER_TAG: ci-linux-arm64-container\n", projection)
         self.assertIn("    - $WIB_CI_RUNNER_TAG", projection)
-        self.assertNotIn("/opt/homebrew", projection)
         self.assertIn("gitleaks version", projection)
         self.assertIn("gitleaks git --no-banner --redact=100 --exit-code 1 .", projection)
 
@@ -99,9 +114,28 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
         self.assertIn("tools/ci/check_source_topology.py", projection)
         self.assertEqual(projection.count("uv run --locked --python python python"), 5)
         self.assertIn("build/runtime/tool-cache/uv", projection)
-        self.assertNotIn("UV_PROJECT_ENVIRONMENT", projection)
-        self.assertNotIn("unittest discover", projection)
-        self.assertNotIn("bash -n", projection)
+        self.assertEqual(
+            set(re.findall(r"(?m)^\s+([A-Z][A-Z0-9_]+):", projection)),
+            {
+                "UV_NO_MANAGED_PYTHON",
+                "UV_CACHE_DIR",
+                "PIP_DISABLE_PIP_VERSION_CHECK",
+                "GITHUB_TOKEN",
+                "GITLEAKS_VERSION",
+            },
+        )
+        self.assertEqual(
+            re.findall(r"(?m)^\s+run: (.+)$", projection),
+            [
+                "uv run --locked --python python python --version",
+                "uv run --locked --python python python tools/ci/run_tests.py",
+                "uv run --locked --python python python tools/ci/validate_schemas.py",
+                "uv run --locked --python python python tools/ci/check_documentation.py",
+                "uv run --locked --python python python tools/ci/check_source_topology.py",
+                "gitleaks version",
+                "gitleaks git --no-banner --redact=100 --exit-code 1 .",
+            ],
+        )
 
 
 if __name__ == "__main__":
