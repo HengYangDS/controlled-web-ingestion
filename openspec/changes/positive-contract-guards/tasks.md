@@ -22,7 +22,7 @@
 
 ## 2. Record and check
 
-- [ ] 2.1 Validate the Change with the official OpenSpec command and run the repository's check on
+- [x] 2.1 Validate the Change with the official OpenSpec command and run the repository's check on
       the lane head under one host ticket. Done when `openspec validate positive-contract-guards
       --strict` passes and `mise run check` exits 0.
 
