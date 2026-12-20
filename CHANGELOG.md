@@ -28,6 +28,10 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
   (`courlan` 1.5.0 drops `babel` and `tld`; `trafilatura` 2.4.0 drops `justext`, which brought
   `lxml-html-clean`); Mise moves `cue` 0.18.0 and uv 0.13.13; the GitLab job images move to
   uv 0.13.13 by digest and `astral-sh/setup-uv` to v10.4.2 by commit. Python stays at 3.14.10.
+- The supply moves again to the newest stable releases older than 24 hours: the Python lock
+  updates 20 packages, `tokenizers` 0.23.3 → 1.0.0 the one major update, and drops none; Mise
+  moves `cue` 0.18.1, Python 3.14.11 and uv 0.14.0; the GitLab job image moves to uv 0.14.0 by
+  digest. Gitleaks stays at 8.30.1 and ETHOS at 0.2.0-beta.14.
 - The Python lock resolves for macOS and Linux only, so it no longer carries Windows wheels or
   packages that neither system installs. No package version changed.
 - The Mise lock's Python moves from python-build-standalone build 20261026 to 20261201, still

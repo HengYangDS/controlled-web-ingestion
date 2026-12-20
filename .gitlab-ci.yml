@@ -28,7 +28,7 @@ default:
     - uv run --locked --python "python${PYTHON_VERSION}" python tools/ci/check_source_topology.py
 python 3.14:
   extends: .python-contracts
-  image: ghcr.io/astral-sh/uv:0.13.13-python3.14-trixie@sha256:cf0677fc94d3d7b1773ff54c731f01e84b4aa7161026fe577d52925a199d0a2f
+  image: ghcr.io/astral-sh/uv:0.14.0-python3.14-trixie@sha256:aacd0adc5a22550481e9f2d0d74bf221b55f4d6180c65a6f9fe137314ed130ba
   variables:
     PYTHON_VERSION: "3.14"
 security:

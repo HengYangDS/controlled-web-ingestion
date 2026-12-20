@@ -35,7 +35,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           enable-cache: true
-          version: 0.13.13
+          version: 0.14.0
       - name: Report the selected Python
         env:
           UV_NO_MANAGED_PYTHON: "1"

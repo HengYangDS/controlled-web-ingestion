@@ -14,11 +14,11 @@ _checks: [
 _pythonVersions: ["3.14"]
 
 // The uv release that mise declares; the contract tests hold both projections to it.
-_uv: "0.13.13"
+_uv: "0.14.0"
 
 // Each GitLab job names one digest-pinned image; the runners allow only these images.
 _uvImages: {
-	"3.14": "ghcr.io/astral-sh/uv:\(_uv)-python3.14-trixie@sha256:cf0677fc94d3d7b1773ff54c731f01e84b4aa7161026fe577d52925a199d0a2f"
+	"3.14": "ghcr.io/astral-sh/uv:\(_uv)-python3.14-trixie@sha256:aacd0adc5a22550481e9f2d0d74bf221b55f4d6180c65a6f9fe137314ed130ba"
 }
 
 _gitleaks: {
