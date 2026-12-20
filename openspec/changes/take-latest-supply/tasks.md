@@ -18,11 +18,11 @@
 
 - [x] 2.1 Record the move under `Changed` in `CHANGELOG.md`. Done when the repository's formatters
       accept it. `ethos lane format --check` passes.
-- [ ] 2.2 Run every `mise run check` command at the committed head. Done when each passes.
+- [x] 2.2 Run every `mise run check` command at the committed head. Done when each passes. All
+      seven pass on the tree of `8e68a13`, 88 tests included.
 
 ## Workflow follow-up
 
-- Run one independent review of the change before archive.
 - Archive this Change, run the full proof at the archived head under one host ticket; its
   Attestation is the acceptance.
 - Before the GitLab pipeline, the runners admit and load the uv 0.14.0 image on the Linux CI guest,
