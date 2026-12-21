@@ -11,8 +11,6 @@ relations:
     - ../reference/research-contract.md
 ---
 
----
-
 # DR-0001: Adopt ETHOS as governance, not runtime ownership
 
 ## Context

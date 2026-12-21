@@ -11,8 +11,6 @@ relations:
     - ../../.config/ci/verification.toml
 ---
 
----
-
 # DR-0003: Operate GitHub and GitLab as independent delivery planes
 
 ## Context

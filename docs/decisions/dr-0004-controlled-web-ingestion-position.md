@@ -11,8 +11,6 @@ relations:
     - ../architecture/controlled-web-ingestion-topology.md
 ---
 
----
-
 # DR-0004: Controlled Web Ingestion is the repository identity
 
 This record was numbered 0000 until 2026-10-14. Decision identities are

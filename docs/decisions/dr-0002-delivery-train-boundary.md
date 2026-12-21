@@ -11,8 +11,6 @@ relations:
     - ../../.config/ci/verification.toml
 ---
 
----
-
 # DR-0002: Separate the published root from the ETHOS authoring train
 
 ## Context
