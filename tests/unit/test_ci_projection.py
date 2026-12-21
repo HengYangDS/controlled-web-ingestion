@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("ci_projection", ROOT / "tools" / "ci" / "project.py")
 project = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(project)
+REAL_RENDER = project.render
 
 
 class CiProjectionTests(unittest.TestCase):
@@ -63,6 +64,21 @@ class CiProjectionTests(unittest.TestCase):
         document = json.loads(stdout.getvalue())
         self.assertIs(document["ok"], False)
         self.assertIn(".gitlab-ci.yml", document["problem"]["evidence"])
+
+    def test_a_failing_cue_export_is_rendered_as_a_refusal(self):
+        import subprocess
+
+        error = subprocess.CalledProcessError(1, ["cue", "export"], stderr=b"conflict\n")
+        stdout = io.StringIO()
+        with (
+            mock.patch.object(project, "render", REAL_RENDER),
+            mock.patch.object(project.subprocess, "run", side_effect=error),
+            redirect_stdout(stdout),
+        ):
+            self.assertEqual(project.main(["--check"]), 1)
+        document = json.loads(stdout.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("conflict", document["problem"]["evidence"])
 
 
 if __name__ == "__main__":

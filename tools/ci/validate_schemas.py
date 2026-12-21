@@ -32,13 +32,21 @@ def main() -> int:
     configure_logging()
     failures: list[str] = []
     for path, schema_name in DECLARATIONS.items():
-        document = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            failures.append(f"{path.relative_to(ROOT)}: cannot read JSON: {error}")
+            continue
         failures.extend(
             f"{path.relative_to(ROOT)}: {error}"
             for error in validate_document(document, load_named_schema(schema_name))
         )
     for path in sorted((ROOT / "evidence").rglob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            failures.append(f"{path.relative_to(ROOT)}: cannot read JSON: {error}")
+            continue
         failures.extend(
             f"{path.relative_to(ROOT)}: {error}"
             for error in validate_document(document, load_named_schema("evidence"))

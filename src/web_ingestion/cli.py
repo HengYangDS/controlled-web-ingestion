@@ -18,14 +18,15 @@ from .staging import StageStore
 from .validation import ValidationFailure, validate_authorized_workloads
 
 REFUSAL_IMPACT = {
-    "ingest": "No staging receipt was written.",
+    "ingest": "The request's staging receipt is not confirmed.",
     "promote": "The staging receipt was not promoted.",
     "prepare-rag": "No bridge manifest was written.",
     "validate-workloads": "No validation evidence was recorded.",
 }
 
-# Domain failures, schema validation, adapter runtime errors and transport or file-system errors
-# are refusals; anything else still propagates as a defect.
+# Domain failures, schema validation, adapter runtime errors, malformed input or payloads and
+# transport or file-system errors are refusals; anything else still propagates as a defect.
+# ValueError covers an invalid URL port and a JSON decoding failure in an adapter payload.
 REFUSAL_ERRORS = (
     IngestionError,
     PromotionError,
@@ -33,6 +34,7 @@ REFUSAL_ERRORS = (
     ValidationFailure,
     RuntimeFailure,
     SchemaValidationError,
+    ValueError,
     OSError,
     RuntimeError,
 )

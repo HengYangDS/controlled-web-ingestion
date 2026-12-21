@@ -44,9 +44,13 @@ def cue_executable() -> str:
 def render(cue: str, expression: str) -> bytes:
     """Export one projection from the model alone, without any CUE module or registry."""
     command = (cue, "export", MODEL, "--expression", expression, "--out", "yaml")
-    result = subprocess.run(
-        command, cwd=ROOT, check=True, capture_output=True, stdin=subprocess.DEVNULL
-    )
+    try:
+        result = subprocess.run(
+            command, cwd=ROOT, check=True, capture_output=True, stdin=subprocess.DEVNULL
+        )
+    except subprocess.CalledProcessError as error:
+        detail = error.stderr.decode("utf-8", errors="replace").strip()
+        raise ProjectError(f"cue export {expression} failed: {detail or error}") from error
     return result.stdout
 
 
@@ -59,7 +63,15 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     try:
         cue = cue_executable()
-    except ProjectError as error:
+        drifted = []
+        for expression, relative in PROJECTIONS.items():
+            expected = render(cue, expression)
+            path = ROOT / relative
+            if args.write:
+                path.write_bytes(expected)
+            elif not path.is_file() or path.read_bytes() != expected:
+                drifted.append(relative.as_posix())
+    except (ProjectError, subprocess.SubprocessError, OSError) as error:
         emit(
             Result(
                 command="project",
@@ -73,14 +85,6 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         return 1
-    drifted = []
-    for expression, relative in PROJECTIONS.items():
-        expected = render(cue, expression)
-        path = ROOT / relative
-        if args.write:
-            path.write_bytes(expected)
-        elif not path.is_file() or path.read_bytes() != expected:
-            drifted.append(relative.as_posix())
     for relative in drifted:
         logger.error(
             f"{relative} differs from {MODEL}; run `mise run fix`",

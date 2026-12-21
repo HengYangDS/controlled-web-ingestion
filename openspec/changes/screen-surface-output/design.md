@@ -43,9 +43,10 @@ declaration follows with the release that carries the model.
    read JSON from a pipe.
 3. **Refusals are results.** `web-ingest` catches the domain errors it already raises
    (`IngestionError`, `PromotionError`, `BridgeError`, `ValidationFailure`), the runtime and
-   schema failures (`RuntimeFailure`, `SchemaValidationError`) and operating-system or transport
-   errors (`OSError`, `RuntimeError`), and renders a refusal document or frame with `problem`
-   title, evidence, impact and fix, exiting 1. Other exceptions still propagate.
+   schema failures (`RuntimeFailure`, `SchemaValidationError`), `ValueError` (an invalid URL
+   port or a malformed adapter payload) and operating-system or transport errors (`OSError`,
+   `RuntimeError`), and renders a refusal document or frame with `problem` title, evidence,
+   impact and fix, exiting 1. Other exceptions still propagate.
 4. **Logging is configured once in the presentation module.** One handler on the `web_ingestion`
    logger resolves `sys.stderr` at emit time, so a redirected stream is honoured. It formats
    human on a terminal and one JSON object per line otherwise; `LOG_FORMAT` (`human` or `json`)
@@ -69,7 +70,7 @@ declaration follows with the release that carries the model.
 
 ## Migration Plan
 
-One lane and two commits: first `system/surfaces.toml` declaring the two runtime inputs, then
-the presentation module, the five call sites, their tests, the CLI reference and the changelog;
-the repository's checks and the full proof at the head; then the normal landing. Rollback is the
-revert of that commit set.
+One lane: `system/surfaces.toml` declaring the three runtime inputs lands in its own commit
+before the code that reads them, followed by the presentation module, the five call sites, their
+tests, the CLI reference and the changelog, then the review fixes; the repository's checks and
+the full proof at the head; then the normal landing. Rollback is the revert of that commit set.

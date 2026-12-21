@@ -32,6 +32,6 @@ command or the fix. Off a terminal, or when `--json` follows the subcommand, it 
 object with `schema_version` and `ok` first, then the command's fields, or a `problem` object with
 `title`, `evidence`, `impact` and `fix`. A refusal writes the same result and exits with status 1.
 
-The CI checks log their diagnostics to stderr through the `web_ingestion` logger: a human line on
-a terminal and one JSON object per line otherwise. `LOG_FORMAT=human` or `LOG_FORMAT=json`
-overrides the stream.
+The CI checks and the benchmark runner write the same result to standard output and log their
+diagnostics to stderr through the `web_ingestion` logger: a human line on a terminal and one JSON
+object per line otherwise. `LOG_FORMAT=human` or `LOG_FORMAT=json` overrides the stream.

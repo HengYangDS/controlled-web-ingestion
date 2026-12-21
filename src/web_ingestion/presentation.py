@@ -83,7 +83,8 @@ def _wrap(text: str, width: int) -> list[str]:
                 if cells > width:
                     break
                 cut = index + 1
-            # A wide character wider than the room still advances, so the loop terminates.
+            # A wide character wider than the room still advances, so the loop terminates; the line
+            # can exceed the requested width only when the width is below the indent plus that character.
             cut = max(cut, 1)
             lines.append(word[:cut])
             word = word[cut:]

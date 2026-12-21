@@ -232,3 +232,56 @@ class FirecrawlAdapterTests(unittest.TestCase):
         self.assertEqual(title, "Fixture")
         self.assertEqual(final_url, "https://example.com/")
         self.assertEqual(count, 3)
+
+
+class BenchmarkOutputTests(unittest.TestCase):
+    def test_main_emits_one_document_and_records_a_candidate_error_as_evidence(self):
+        import io
+        import json
+        import tempfile
+        from contextlib import redirect_stdout
+        from pathlib import Path
+
+        from tools.benchmark import run_framework_comparison
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        output = Path(directory.name) / "record.json"
+        printed = io.StringIO()
+        with (
+            patch.object(
+                run_framework_comparison,
+                "load_case",
+                return_value={"url": "https://example.com/", "max_pages": 1},
+            ),
+            patch.object(
+                run_framework_comparison,
+                "execute",
+                return_value=(None, None, "https://example.com/", 0, "reader failed", "error"),
+            ),
+            redirect_stdout(printed),
+        ):
+            code = run_framework_comparison.main(
+                [
+                    "--candidate",
+                    "jina-reader",
+                    "--case",
+                    "static",
+                    "--output",
+                    str(output),
+                ]
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            json.loads(printed.getvalue()),
+            {
+                "schema_version": 1,
+                "ok": True,
+                "candidate": "jina-reader",
+                "case": "static",
+                "status": "error",
+                "discovered_count": 0,
+                "error": "reader failed",
+            },
+        )
+        self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["status"], "error")

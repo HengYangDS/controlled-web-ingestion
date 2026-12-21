@@ -189,6 +189,42 @@ class BrowserRouteTests(unittest.TestCase):
             printed.getvalue(),
         )
 
+    def test_an_invalid_url_port_is_rendered_as_a_refusal(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+
+        from web_ingestion.cli import main
+
+        args = [*STATIC_ARGS, "--stage-root", "/tmp/stage"]
+        args[2] = "https://example.com:abc/"
+        printed = io.StringIO()
+        with redirect_stdout(printed):
+            self.assertEqual(main(args), 1)
+        document = json.loads(printed.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("Port", document["problem"]["evidence"])
+
+    def test_a_malformed_firecrawl_payload_is_rendered_as_a_refusal(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        from web_ingestion.cli import main
+
+        error = json.JSONDecodeError("Expecting value", "<payload>", 0)
+        printed = io.StringIO()
+        with (
+            patch("web_ingestion.cli.IngestionController.preflight"),
+            patch("web_ingestion.cli.stage_with_firecrawl", side_effect=error),
+            redirect_stdout(printed),
+        ):
+            self.assertEqual(main(BROWSER_ARGS), 1)
+        document = json.loads(printed.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("Expecting value", document["problem"]["evidence"])
+
 
 STATIC_ARGS = [
     "ingest",
