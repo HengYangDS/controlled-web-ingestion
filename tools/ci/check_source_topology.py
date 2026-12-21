@@ -35,7 +35,11 @@ def main() -> int:
         if not required.is_dir():
             failures.append(f"required topology root missing: {required.relative_to(ROOT)}")
     for path in (ROOT / "src" / "web_ingestion").rglob("*.py"):
-        content = path.read_text(encoding="utf-8")
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (OSError, ValueError) as error:
+            failures.append(f"cannot read runtime module {path.relative_to(ROOT)}: {error}")
+            continue
         if "tools.benchmark" in content or "run_framework_comparison" in content:
             failures.append(f"runtime package imports benchmark lane: {path.relative_to(ROOT)}")
     if failures:

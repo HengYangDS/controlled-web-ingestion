@@ -225,6 +225,28 @@ class BrowserRouteTests(unittest.TestCase):
         self.assertEqual(list(document), ["schema_version", "ok", "problem"])
         self.assertIn("Expecting value", document["problem"]["evidence"])
 
+    def test_a_runtime_command_timeout_is_rendered_as_a_refusal(self):
+        import io
+        import json
+        import subprocess
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        from web_ingestion.cli import REFUSAL_IMPACT, main
+
+        error = subprocess.TimeoutExpired(["docker", "compose", "up"], 240)
+        printed = io.StringIO()
+        with (
+            patch("web_ingestion.cli.IngestionController.preflight"),
+            patch("web_ingestion.cli.stage_with_firecrawl", side_effect=error),
+            redirect_stdout(printed),
+        ):
+            self.assertEqual(main(BROWSER_ARGS), 1)
+        document = json.loads(printed.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("timed out", document["problem"]["evidence"])
+        self.assertEqual(document["problem"]["impact"], REFUSAL_IMPACT["ingest"])
+
 
 STATIC_ARGS = [
     "ingest",

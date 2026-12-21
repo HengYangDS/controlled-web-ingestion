@@ -17,6 +17,30 @@ class SourceTopologyTests(unittest.TestCase):
         self.assertNotIn("tools.benchmark", runtime_sources)
         self.assertNotIn("run_framework_comparison", runtime_sources)
 
+    def test_check_refuses_when_a_runtime_module_cannot_be_read(self):
+        import importlib.util
+        import io
+        import json
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest import mock
+
+        root = Path(__file__).resolve().parents[2]
+        spec = importlib.util.spec_from_file_location(
+            "check_source_topology", root / "tools" / "ci" / "check_source_topology.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        stdout = io.StringIO()
+        with (
+            mock.patch.object(Path, "read_text", side_effect=PermissionError("denied")),
+            redirect_stderr(io.StringIO()),
+            redirect_stdout(stdout),
+        ):
+            self.assertEqual(module.main(), 1)
+        document = json.loads(stdout.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("cannot read runtime module", document["problem"]["evidence"])
+
     def test_ci_is_a_thin_projection_over_owner_scripts(self):
         root = Path(__file__).resolve().parents[2]
         for path in (

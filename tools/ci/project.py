@@ -28,8 +28,11 @@ class ProjectError(RuntimeError):
 
 def cue_executable() -> str:
     """Return the CUE on PATH once it is the version that the mise configuration locks."""
-    tools = tomllib.loads((ROOT / ".config/mise/config.toml").read_text(encoding="utf-8"))
-    version = tools["tools"]["cue"]
+    try:
+        tools = tomllib.loads((ROOT / ".config/mise/config.toml").read_text(encoding="utf-8"))
+        version = tools["tools"]["cue"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ProjectError(f"cannot read the locked cue version: {error}") from error
     cue = shutil.which("cue")
     if cue is None:
         raise ProjectError("cue is not on PATH; run `mise run bootstrap`")
@@ -79,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
                 problem=Problem(
                     title="Pipeline projection refused",
                     evidence=str(error),
-                    impact="No pipeline projection was rendered or checked.",
+                    impact="The hosted pipelines were not confirmed to match the declared CI model.",
                     fix="Run the command through `mise run check` or `mise run fix`.",
                 ),
             )

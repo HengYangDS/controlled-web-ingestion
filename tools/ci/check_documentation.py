@@ -166,21 +166,24 @@ def main() -> int:
             failures.append(f"canonical documentation root missing: docs/{name}")
             continue
         paths.extend(directory.rglob("*.md"))
-    for path in sorted(paths):
-        if not has_required_front_matter(path):
-            failures.append(
-                f"canonical document lacks complete front matter: {path.relative_to(ROOT)}"
-            )
-        for href in LINK.findall(path.read_text(encoding="utf-8")):
-            target = href.split("#", 1)[0]
-            if not target or "://" in target or target.startswith("mailto:"):
-                continue
-            target_path = (path.parent / target).resolve()
-            if not target_path.exists():
-                failures.append(f"broken local link in {path.relative_to(ROOT)}: {href}")
-    for path in tracked_text_paths():
-        if path.exists():
-            failures.extend(text_layout_failures(path))
+    try:
+        for path in sorted(paths):
+            if not has_required_front_matter(path):
+                failures.append(
+                    f"canonical document lacks complete front matter: {path.relative_to(ROOT)}"
+                )
+            for href in LINK.findall(path.read_text(encoding="utf-8")):
+                target = href.split("#", 1)[0]
+                if not target or "://" in target or target.startswith("mailto:"):
+                    continue
+                target_path = (path.parent / target).resolve()
+                if not target_path.exists():
+                    failures.append(f"broken local link in {path.relative_to(ROOT)}: {href}")
+        for path in tracked_text_paths():
+            if path.exists():
+                failures.extend(text_layout_failures(path))
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        failures.append(f"documentation inputs could not be inspected: {error}")
     if failures:
         for failure in failures:
             logger.error(failure, extra={"check": "check-documentation"})
@@ -191,7 +194,8 @@ def main() -> int:
                 problem=Problem(
                     title="Documentation check failed",
                     evidence=f"{len(failures)} problem(s): {failures[0]}",
-                    impact="Canonical documents or tracked text break the documentation contract.",
+                    impact="Canonical documents or tracked text do not meet the documentation "
+                    "contract, or could not be inspected.",
                     fix="Fix the reported problems and rerun check_documentation.py.",
                 ),
             )

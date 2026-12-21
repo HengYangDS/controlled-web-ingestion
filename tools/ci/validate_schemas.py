@@ -34,22 +34,24 @@ def main() -> int:
     for path, schema_name in DECLARATIONS.items():
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
+            schema = load_named_schema(schema_name)
         except (OSError, ValueError) as error:
-            failures.append(f"{path.relative_to(ROOT)}: cannot read JSON: {error}")
+            failures.append(
+                f"{path.relative_to(ROOT)}: cannot validate against {schema_name}: {error}"
+            )
             continue
         failures.extend(
-            f"{path.relative_to(ROOT)}: {error}"
-            for error in validate_document(document, load_named_schema(schema_name))
+            f"{path.relative_to(ROOT)}: {error}" for error in validate_document(document, schema)
         )
     for path in sorted((ROOT / "evidence").rglob("*.json")):
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
+            schema = load_named_schema("evidence")
         except (OSError, ValueError) as error:
-            failures.append(f"{path.relative_to(ROOT)}: cannot read JSON: {error}")
+            failures.append(f"{path.relative_to(ROOT)}: cannot validate against evidence: {error}")
             continue
         failures.extend(
-            f"{path.relative_to(ROOT)}: {error}"
-            for error in validate_document(document, load_named_schema("evidence"))
+            f"{path.relative_to(ROOT)}: {error}" for error in validate_document(document, schema)
         )
     if failures:
         for failure in failures:

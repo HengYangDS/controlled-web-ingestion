@@ -26,7 +26,7 @@ from urllib.parse import urldefrag, urljoin, urlparse
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from web_ingestion.presentation import Result, emit
+from web_ingestion.presentation import Problem, Result, configure_logging, emit, logger
 
 RUNTIME_DIR = ROOT / ".runtime"
 REQUIRED_FIELDS = {
@@ -443,6 +443,19 @@ def write_record(path: Path, record: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def _refusal(error: Exception) -> Result:
+    return Result(
+        command="benchmark",
+        ok=False,
+        problem=Problem(
+            title="Benchmark refused",
+            evidence=str(error),
+            impact="No benchmark record was written.",
+            fix="Correct the reported condition and rerun the benchmark runner.",
+        ),
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -453,7 +466,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--case", required=True, choices=["static", "javascript", "crawl"])
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
-    case = {"name": args.case, **load_case(args.case)}
+    configure_logging()
+    try:
+        case = {"name": args.case, **load_case(args.case)}
+    except (OSError, ValueError) as error:
+        logger.error(f"cannot load benchmark case: {error}", extra={"tool": "benchmark"})
+        emit(_refusal(error))
+        return 1
     started_at = utc_now()
     timer = time.perf_counter()
     try:
@@ -521,7 +540,12 @@ def main(argv: list[str] | None = None) -> int:
             status="error",
             error=safe_error(exc),
         )
-    write_record(args.output, record)
+    try:
+        write_record(args.output, record)
+    except (OSError, ValueError) as error:
+        logger.error(f"cannot write benchmark record: {error}", extra={"tool": "benchmark"})
+        emit(_refusal(error))
+        return 1
     # A candidate's failure is recorded evidence, not a refusal of the benchmark command.
     emit(
         Result(

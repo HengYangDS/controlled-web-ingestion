@@ -107,7 +107,9 @@ def _row(label: str, value: str, label_width: int, width: int | None) -> list[st
 def render_frame(result: Result, *, width: int | None = None) -> str:
     """Render the human frame: the command and state, labelled fields, reasons, then next or fix."""
     lines = [f"{result.command}: {'ok' if result.ok else 'refused'}"]
-    rows: list[tuple[str, str]] = [(label, str(value)) for label, value in result.fields]
+    rows: list[tuple[str, str]] = [
+        (label, "" if value is None else str(value)) for label, value in result.fields
+    ]
     if result.problem is not None:
         rows.extend(
             (
@@ -132,7 +134,7 @@ def _display_width(stream: TextIO) -> int:
     except AttributeError, OSError, ValueError:
         pass
     columns = os.environ.get("COLUMNS", "")
-    if columns.isdigit() and int(columns) > 0:
+    if columns.isascii() and columns.isdigit() and int(columns) > 0:
         return int(columns)
     return 80
 
@@ -159,17 +161,25 @@ def _attributes(record: logging.LogRecord) -> dict[str, Any]:
     return {key: value for key, value in record.__dict__.items() if key not in _RECORD_ATTRIBUTES}
 
 
+# The contract names the levels error, warn, info and debug; Python spells warn WARNING.
+_LEVEL_NAMES = {"WARNING": "warn", "CRITICAL": "error"}
+
+
+def _level_name(record: logging.LogRecord) -> str:
+    return _LEVEL_NAMES.get(record.levelname, record.levelname.lower())
+
+
 class _HumanFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         attributes = " ".join(f"{key}={value}" for key, value in _attributes(record).items())
         suffix = f" {attributes}" if attributes else ""
-        return f"{record.levelname.lower()}: {record.getMessage()}{suffix}"
+        return f"{_level_name(record)}: {record.getMessage()}{suffix}"
 
 
 class _JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         document = {
-            "level": record.levelname.lower(),
+            "level": _level_name(record),
             "message": record.getMessage(),
             **_attributes(record),
         }

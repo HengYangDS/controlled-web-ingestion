@@ -56,6 +56,31 @@ class SchemaContractTests(unittest.TestCase):
         valid["sink"] = "direct-rag"
         self.assertTrue(validate_named(valid, "bridge-manifest"))
 
+    def test_validate_schemas_renders_a_schema_load_failure_as_a_refusal(self):
+        import importlib.util
+        import io
+        import json
+        from contextlib import redirect_stderr, redirect_stdout
+        from pathlib import Path
+        from unittest import mock
+
+        root = Path(__file__).resolve().parents[2]
+        spec = importlib.util.spec_from_file_location(
+            "validate_schemas", root / "tools" / "ci" / "validate_schemas.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        stdout = io.StringIO()
+        with (
+            mock.patch.object(module, "load_named_schema", side_effect=ValueError("bad schema")),
+            redirect_stderr(io.StringIO()),
+            redirect_stdout(stdout),
+        ):
+            self.assertEqual(module.main(), 1)
+        document = json.loads(stdout.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("cannot validate against", document["problem"]["evidence"])
+
 
 if __name__ == "__main__":
     unittest.main()

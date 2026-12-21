@@ -285,3 +285,68 @@ class BenchmarkOutputTests(unittest.TestCase):
             },
         )
         self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["status"], "error")
+
+    def test_main_refuses_when_the_case_cannot_be_loaded(self):
+        import io
+        import json
+        from contextlib import redirect_stderr, redirect_stdout
+        from pathlib import Path
+
+        from tools.benchmark import run_framework_comparison
+
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with (
+            patch.object(run_framework_comparison, "load_case", side_effect=OSError("no cases")),
+            patch.dict(os.environ, {"LOG_FORMAT": "json"}),
+            redirect_stderr(stderr),
+            redirect_stdout(stdout),
+        ):
+            code = run_framework_comparison.main(
+                ["--candidate", "jina-reader", "--case", "static", "--output", "/tmp/record.json"]
+            )
+        self.assertEqual(code, 1)
+        document = json.loads(stdout.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("no cases", document["problem"]["evidence"])
+        self.assertEqual(
+            json.loads(stderr.getvalue()),
+            {
+                "level": "error",
+                "message": "cannot load benchmark case: no cases",
+                "tool": "benchmark",
+            },
+        )
+
+    def test_main_refuses_when_the_record_cannot_be_written(self):
+        import io
+        import json
+        from contextlib import redirect_stderr, redirect_stdout
+
+        from tools.benchmark import run_framework_comparison
+
+        stdout = io.StringIO()
+        with (
+            patch.object(
+                run_framework_comparison,
+                "load_case",
+                return_value={"url": "https://example.com/", "max_pages": 1},
+            ),
+            patch.object(
+                run_framework_comparison,
+                "execute",
+                return_value=("body", "Title", "https://example.com/", 1, None, "success"),
+            ),
+            patch.object(
+                run_framework_comparison, "write_record", side_effect=OSError("disk full")
+            ),
+            redirect_stderr(io.StringIO()),
+            redirect_stdout(stdout),
+        ):
+            code = run_framework_comparison.main(
+                ["--candidate", "jina-reader", "--case", "static", "--output", "/tmp/record.json"]
+            )
+        self.assertEqual(code, 1)
+        document = json.loads(stdout.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("disk full", document["problem"]["evidence"])

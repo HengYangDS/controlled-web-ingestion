@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,15 +19,21 @@ from .staging import StageStore
 from .validation import ValidationFailure, validate_authorized_workloads
 
 REFUSAL_IMPACT = {
-    "ingest": "The request's staging receipt is not confirmed.",
+    "ingest": "The ingest did not report a staging receipt ready to promote.",
     "promote": "The staging receipt was not promoted.",
     "prepare-rag": "No bridge manifest was written.",
     "validate-workloads": "No validation evidence was recorded.",
 }
 
+REFUSAL_FIX = {
+    "ingest": "Correct the reported condition, check any receipt already under the stage root, "
+    "then run web-ingest ingest again.",
+}
+
 # Domain failures, schema validation, adapter runtime errors, malformed input or payloads and
-# transport or file-system errors are refusals; anything else still propagates as a defect.
-# ValueError covers an invalid URL port and a JSON decoding failure in an adapter payload.
+# transport, subprocess or file-system errors are refusals; anything else still propagates as a
+# defect.  ValueError covers an invalid URL port and a JSON decoding failure in an adapter
+# payload; subprocess.SubprocessError covers a runtime command that times out or cannot start.
 REFUSAL_ERRORS = (
     IngestionError,
     PromotionError,
@@ -37,6 +44,7 @@ REFUSAL_ERRORS = (
     ValueError,
     OSError,
     RuntimeError,
+    subprocess.SubprocessError,
 )
 
 
@@ -95,7 +103,9 @@ def _refusal(command: str, error: Exception) -> Result:
             title=f"{command} refused",
             evidence=str(error),
             impact=REFUSAL_IMPACT[command],
-            fix=f"Correct the reported condition and run web-ingest {command} again.",
+            fix=REFUSAL_FIX.get(
+                command, f"Correct the reported condition and run web-ingest {command} again."
+            ),
         ),
     )
 

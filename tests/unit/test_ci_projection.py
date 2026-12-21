@@ -13,6 +13,7 @@ SPEC = importlib.util.spec_from_file_location("ci_projection", ROOT / "tools" / 
 project = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(project)
 REAL_RENDER = project.render
+REAL_CUE_EXECUTABLE = project.cue_executable
 
 
 class CiProjectionTests(unittest.TestCase):
@@ -79,6 +80,23 @@ class CiProjectionTests(unittest.TestCase):
         document = json.loads(stdout.getvalue())
         self.assertEqual(list(document), ["schema_version", "ok", "problem"])
         self.assertIn("conflict", document["problem"]["evidence"])
+        self.assertIn("not confirmed", document["problem"]["impact"])
+
+    def test_an_unreadable_mise_config_is_rendered_as_a_refusal(self):
+        config = self.root / ".config" / "mise" / "config.toml"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        for text in ("[tools\ncue = ", "[tools]\nnode = '22'\n"):
+            with self.subTest(text=text):
+                config.write_text(text, encoding="utf-8")
+                stdout = io.StringIO()
+                with (
+                    mock.patch.object(project, "cue_executable", REAL_CUE_EXECUTABLE),
+                    redirect_stdout(stdout),
+                ):
+                    self.assertEqual(project.main(["--check"]), 1)
+                document = json.loads(stdout.getvalue())
+                self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+                self.assertIn("locked cue version", document["problem"]["evidence"])
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ declaration follows with the release that carries the model.
    `Result` and call `emit`, and log failures through the configured logger. Alternative:
    declare the existing files as screen modules and only indent their JSON, as ETHOS did for its
    own repository. Rejected because the contract asks each program's presentation module to
-   derive both renderings and its structured logger to own diagnostics; routing all five call
+   derive both renderings and its structured logger to own diagnostics; routing all six call
    sites through one module leaves one place that writes to the screen.
 2. **The stream chooses the rendering; `--json` forces the document.** When standard output is a
    terminal and `--json` is absent, `emit` writes the human frame; otherwise it writes the machine
@@ -44,14 +44,16 @@ declaration follows with the release that carries the model.
 3. **Refusals are results.** `web-ingest` catches the domain errors it already raises
    (`IngestionError`, `PromotionError`, `BridgeError`, `ValidationFailure`), the runtime and
    schema failures (`RuntimeFailure`, `SchemaValidationError`), `ValueError` (an invalid URL
-   port or a malformed adapter payload) and operating-system or transport errors (`OSError`,
-   `RuntimeError`), and renders a refusal document or frame with `problem` title, evidence,
+   port or a malformed adapter payload), operating-system or transport errors (`OSError`,
+   `RuntimeError`) and subprocess errors (`subprocess.SubprocessError`, including a runtime
+   command's timeout), and renders a refusal document or frame with `problem` title, evidence,
    impact and fix, exiting 1. Other exceptions still propagate.
 4. **Logging is configured once in the presentation module.** One handler on the `web_ingestion`
    logger resolves `sys.stderr` at emit time, so a redirected stream is honoured. It formats
    human on a terminal and one JSON object per line otherwise; `LOG_FORMAT` (`human` or `json`)
-   overrides. Records carry the level, the message and any structured attributes; results are
-   never logged.
+   overrides. Records carry one of the contract's four levels (`error`, `warn`, `info`,
+   `debug`; `info` by default, `debug` enabled by the caller), the message and any structured
+   attributes; results are never logged.
 5. **Runtime inputs are declared in `system/surfaces.toml`.** ETHOS admits an environment
    variable only when a native declaration owns it, and it judges a patch against the previous
    commit, so `system/surfaces.toml` declaring `COLUMNS`, `FIRECRAWL_ENDPOINT` and `LOG_FORMAT`
@@ -71,6 +73,6 @@ declaration follows with the release that carries the model.
 ## Migration Plan
 
 One lane: `system/surfaces.toml` declaring the three runtime inputs lands in its own commit
-before the code that reads them, followed by the presentation module, the five call sites, their
+before the code that reads them, followed by the presentation module, the six call sites, their
 tests, the CLI reference and the changelog, then the review fixes; the repository's checks and
 the full proof at the head; then the normal landing. Rollback is the revert of that commit set.

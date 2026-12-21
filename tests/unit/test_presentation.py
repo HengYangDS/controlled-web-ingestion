@@ -105,6 +105,11 @@ class FrameTests(unittest.TestCase):
         frame = render_frame(Result("note", True, fields=(("text", ""),)))
         self.assertEqual(frame.splitlines()[1], "  text")
 
+    def test_frame_renders_a_missing_value_as_an_empty_field(self):
+        result = Result("benchmark", True, fields=(("status", "success"), ("error", None)))
+        self.assertEqual(render_frame(result).splitlines()[2], "  error")
+        self.assertIsNone(json.loads(render_document(result))["error"])
+
     def test_frame_width_prefers_the_terminal_size_over_columns(self):
         result = Result("note", True, fields=(("text", "x" * 100),))
         terminal = _SizedTerminal()
@@ -124,6 +129,8 @@ class FrameTests(unittest.TestCase):
             ("", 80, 3),
             ("abc", 80, 3),
             ("0", 80, 3),
+            ("\u00b2", 80, 3),
+            ("\u2460", 80, 3),
         ):
             with self.subTest(columns=columns):
                 terminal = _Terminal()
@@ -223,6 +230,18 @@ class LoggingTests(unittest.TestCase):
         self.assertEqual(logger.level, logging.INFO)
         configure_logging(debug=True)
         self.assertEqual(logger.level, logging.DEBUG)
+
+    def test_warning_records_use_the_contract_level_name(self):
+        piped = io.StringIO()
+        with redirect_stderr(piped), mock.patch.dict(os.environ, {"LOG_FORMAT": "json"}):
+            configure_logging()
+            logger.warning("careful")
+        self.assertEqual(json.loads(piped.getvalue())["level"], "warn")
+        terminal = _Terminal()
+        with redirect_stderr(terminal), mock.patch.dict(os.environ, {"LOG_FORMAT": "human"}):
+            configure_logging()
+            logger.warning("careful")
+        self.assertEqual(terminal.getvalue(), "warn: careful\n")
 
     def test_debug_records_are_emitted_when_the_caller_enables_debug(self):
         stream = io.StringIO()

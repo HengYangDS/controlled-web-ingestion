@@ -109,6 +109,24 @@ class DocumentationFormatTests(unittest.TestCase):
         )
         self.assertEqual(CHECK_DOCUMENTATION.text_layout_failures(scratch), [])
 
+    def test_main_refuses_when_tracked_paths_cannot_be_listed(self):
+        import io
+        import json
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest import mock
+
+        stdout = io.StringIO()
+        error = subprocess.CalledProcessError(128, ["git", "ls-files"])
+        with (
+            mock.patch.object(CHECK_DOCUMENTATION, "tracked_text_paths", side_effect=error),
+            redirect_stderr(io.StringIO()),
+            redirect_stdout(stdout),
+        ):
+            self.assertEqual(CHECK_DOCUMENTATION.main(), 1)
+        document = json.loads(stdout.getvalue())
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIn("could not be inspected", document["problem"]["evidence"])
+
     def test_json_policy_rejects_decorative_blank_lines(self):
         scratch = ROOT / "build" / "runtime" / "work" / "format-policy-fixture.json"
         scratch.parent.mkdir(parents=True, exist_ok=True)
