@@ -19,7 +19,7 @@
 - [x] 2.1 Render the four CI checks and the benchmark runner through the presentation module and
       log their diagnostics through the configured logger. Done when their tests pass and no
       module outside the presentation module writes to standard output or standard error.
-- [ ] 2.2 Run `mise run check` and the repository test suite at the committed head. Done when
+- [x] 2.2 Run `mise run check` and the repository test suite at the committed head. Done when
       every command passes.
 
 ## Workflow follow-up
