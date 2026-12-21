@@ -10,6 +10,7 @@ from unittest import mock
 from web_ingestion.presentation import (
     Problem,
     Result,
+    _StderrHandler,
     configure_logging,
     emit,
     logger,
@@ -218,9 +219,8 @@ class LoggingTests(unittest.TestCase):
             configure_logging()
             logger.debug("hidden")
             logger.info("shown")
-        self.assertEqual(
-            len([h for h in logger.handlers if isinstance(h, logging.StreamHandler)]), 1
-        )
+        # pytest attaches its own capture handlers to non-propagating loggers.
+        self.assertEqual(len([h for h in logger.handlers if isinstance(h, _StderrHandler)]), 1)
         self.assertEqual(
             [json.loads(line)["message"] for line in stream.getvalue().splitlines()], ["shown"]
         )
