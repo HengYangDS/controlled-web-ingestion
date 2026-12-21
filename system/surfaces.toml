@@ -1,0 +1,3 @@
+# Native runtime surface declaration: environment inputs the product reads.
+[runtime]
+inputs = ["COLUMNS", "FIRECRAWL_ENDPOINT", "LOG_FORMAT"]
