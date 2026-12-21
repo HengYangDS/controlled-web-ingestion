@@ -105,7 +105,31 @@ class StagingPromotionTests(unittest.TestCase):
             stage_path = store.stage(record)
             staged = json.loads(stage_path.read_text())
 
-            self.assertNotIn("body", staged)
+            self.assertEqual(
+                set(staged),
+                {
+                    "candidate",
+                    "request_id",
+                    "purpose",
+                    "route",
+                    "requested_url",
+                    "final_url",
+                    "source_url",
+                    "content_sha256",
+                    "status",
+                    "content_type",
+                    "fetched_at",
+                    "parser_version",
+                    "robots_decision",
+                    "policy_decision",
+                    "redirect_chain",
+                    "dedupe_decision",
+                    "budget",
+                    "quality",
+                    "promotion_state",
+                    "staged_at",
+                },
+            )
             self.assertEqual(staged["promotion_state"], "staged")
             with self.assertRaises(PromotionError):
                 store.promote(stage_path, explicit_confirmation=False)
@@ -113,8 +137,7 @@ class StagingPromotionTests(unittest.TestCase):
             promotion_path = store.promote(stage_path, explicit_confirmation=True)
             promoted = json.loads(promotion_path.read_text())
             self.assertEqual(promoted["promotion_state"], "promoted")
-            self.assertNotIn("rag", promoted)
-            self.assertNotIn("mcp", promoted)
+            self.assertEqual(set(promoted), set(staged) | {"promoted_at"})
 
     def test_refuses_to_promote_failed_or_robots_denied_records(self):
         from web_ingestion.policy import PromotionError
