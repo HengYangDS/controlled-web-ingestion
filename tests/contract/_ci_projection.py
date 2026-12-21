@@ -1,8 +1,9 @@
 """Load a Forge projection with the YAML subset its renderer emits.
 
-The CI projections are rendered from `.config/ci/pipeline.cue`; the contract tests compare the
-whole parsed document with the accepted structure. Any construct outside this subset raises,
-so a layout or syntax change fails the test instead of being silently skipped.
+The CI projections are rendered by ETHOS from `.config/ci/pipeline.cue` and the verification
+model parameters; the contract tests compare the whole parsed document with the accepted
+structure. Any construct outside this subset raises, so a layout or syntax change fails the
+test instead of being silently skipped.
 """
 
 
@@ -27,10 +28,8 @@ def _split_key(content):
             return None
         return content[1:end], content[end + 2 :].strip()
     for index, character in enumerate(content):
-        if character == ":":
-            if index + 1 == len(content) or content[index + 1] == " ":
-                return content[:index].strip(), content[index + 1 :].strip()
-            return None
+        if character == ":" and (index + 1 == len(content) or content[index + 1] == " "):
+            return content[:index].strip(), content[index + 1 :].strip()
     return None
 
 

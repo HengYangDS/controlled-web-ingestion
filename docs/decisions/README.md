@@ -10,12 +10,12 @@ relations: {}
 The accepted decisions establish repository identity, ETHOS adoption scope and the delivery-train
 boundary, and independent hosted delivery.
 
-| Record                                                 | Ruling                                                                 | Status   |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- | -------- |
-| [DR-0001](dr-0001-ethos-adopter-boundary.md)           | Adopt ETHOS as governance, not runtime ownership                       | accepted |
-| [DR-0002](dr-0002-delivery-train-boundary.md)          | Separate the published root from the ETHOS authoring train             | accepted |
-| [DR-0003](dr-0003-dual-hosted-delivery.md)             | Operate GitHub and GitLab as independent delivery planes               | accepted |
-| [DR-0004](dr-0004-controlled-web-ingestion-position.md) | Controlled Web Ingestion is the repository identity                   | accepted |
+| Record                                                  | Ruling                                                     | Status   |
+| ------------------------------------------------------- | ---------------------------------------------------------- | -------- |
+| [DR-0001](dr-0001-ethos-adopter-boundary.md)            | Adopt ETHOS as governance, not runtime ownership           | accepted |
+| [DR-0002](dr-0002-delivery-train-boundary.md)           | Separate the published root from the ETHOS authoring train | accepted |
+| [DR-0003](dr-0003-dual-hosted-delivery.md)              | Operate GitHub and GitLab as independent delivery planes   | accepted |
+| [DR-0004](dr-0004-controlled-web-ingestion-position.md) | Controlled Web Ingestion is the repository identity        | accepted |
 
 ## Dependencies
 

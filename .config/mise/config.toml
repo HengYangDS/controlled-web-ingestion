@@ -24,13 +24,12 @@ run = [
   "uv run --locked python tools/ci/validate_schemas.py",
   "uv run --locked python tools/ci/check_documentation.py",
   "uv run --locked python tools/ci/check_source_topology.py",
-  "uv run --locked python tools/ci/project.py --check",
+  'ethos lane project --check --root "{{config_root}}"',
   'ethos lane format --check --root "{{config_root}}"',
   "gitleaks git --no-banner --redact=100 --exit-code 1 .",
 ]
 [tasks.fix]
-description = "Regenerate both Forge pipelines and apply ETHOS's format ownership"
+description = "Apply ETHOS's format ownership"
 run = [
   'ethos lane format --apply --authorize --expect-head "$(git rev-parse HEAD)" --root "{{config_root}}"',
-  "uv run --locked python tools/ci/project.py --write",
 ]

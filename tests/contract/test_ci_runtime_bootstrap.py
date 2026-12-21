@@ -6,11 +6,24 @@ from pathlib import Path
 
 from ._ci_projection import parse_projection
 
+PROOF_COMMAND = (
+    "mise exec --locked -- ethos prove --host --execute --full --json > "
+    "build/evidence/ci/verification.json"
+)
+PINNED_ACTION = re.compile(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}")
+PINNED_IMAGE = re.compile(r"ghcr\.io/[\w.-]+/[\w.-]+:[\w.-]+@sha256:[0-9a-f]{64}")
+
 
 def _locked_tools(root):
     """Return the tool versions that mise, the toolchain owner, declares."""
     config = (root / ".config" / "mise" / "config.toml").read_text(encoding="utf-8")
     return tomllib.loads(config)["tools"]
+
+
+def _verification_parameters(root):
+    """Return the parameters that ETHOS compiles into the Forge pipelines."""
+    text = (root / ".config" / "ci" / "verification.toml").read_text(encoding="utf-8")
+    return tomllib.loads(text)
 
 
 class CiRuntimeBootstrapTests(unittest.TestCase):
@@ -21,7 +34,6 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             [
                 "check_documentation.py",
                 "check_source_topology.py",
-                "project.py",
                 "run_tests.py",
                 "validate_schemas.py",
             ],
@@ -57,176 +69,193 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             ],
         )
         profile = tomllib.loads((root / ".ethos" / "profile.toml").read_text(encoding="utf-8"))
+        gates = {gate["id"]: gate for gate in profile["proof"]["gates"]}
         python_gates = [
             gate
-            for gate in profile["proof"]["gates"]
+            for gate in gates.values()
             if gate.get("command", [])[:5] == ["uv", "run", "--locked", "--offline", "python"]
         ]
-        self.assertEqual(len(python_gates), 5)
+        self.assertEqual(len(python_gates), 4)
+        self.assertEqual(
+            gates["controlled-web-ingestion-ci-projection"]["command"],
+            ["ethos", "lane", "project", "--check", "--root", "."],
+        )
 
+    def test_gitlab_pipeline_is_the_verification_model_for_the_linux_runner(self):
+        root = Path(__file__).resolve().parents[2]
+        parameters = _verification_parameters(root)
+        runner = parameters["gitlab"]["runners"]["linux"]
         gitlab = parse_projection((root / ".gitlab-ci.yml").read_text(encoding="utf-8"))
+
         self.assertEqual(
             set(gitlab),
-            {"workflow", "stages", "default", ".python-contracts", "python 3.14", "security"},
+            {"workflow", "stages", "verify:linux:review", "verify:linux:protected"},
         )
         self.assertEqual(gitlab["stages"], ["verify"])
-        self.assertEqual(gitlab["default"], {"tags": ["$WIB_CI_RUNNER_TAG"]})
         self.assertEqual(
-            gitlab["workflow"],
-            {
-                "rules": [
-                    {
-                        "if": '$CI_PIPELINE_SOURCE != "push" && $CI_PIPELINE_SOURCE != "web"',
-                        "when": "never",
-                    },
-                    {
-                        "if": '$CI_COMMIT_REF_PROTECTED == "true"',
-                        "variables": {"WIB_CI_RUNNER_TAG": "ci-linux-arm64-container-protected"},
-                    },
-                    {"variables": {"WIB_CI_RUNNER_TAG": "ci-linux-arm64-container"}},
-                ]
-            },
+            [rule["if"] for rule in gitlab["workflow"]["rules"]],
+            [
+                '$ETHOS_OFFLINE_CANDIDATE && $CI_COMMIT_REF_PROTECTED == "true" && '
+                '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && '
+                '($CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "web")',
+                "$ETHOS_OFFLINE_CANDIDATE",
+                '$CI_PIPELINE_SOURCE == "merge_request_event"',
+                "$CI_COMMIT_BRANCH =~ /^proposal\\// && $CI_OPEN_MERGE_REQUESTS",
+                '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main" || '
+                "$CI_COMMIT_BRANCH =~ /^proposal\\// || $CI_COMMIT_TAG =~ /^v[^\\/]*$/",
+            ],
         )
-        contracts = gitlab[".python-contracts"]
-        self.assertEqual(set(contracts), {"stage", "variables", "script"})
-        self.assertEqual(contracts["stage"], "verify")
+        expected_variables = {
+            **parameters["gitlab"]["variables"],
+            **runner["variables"],
+            "GIT_DEPTH": "0",
+        }
+        for name, tags in (
+            ("verify:linux:review", runner["review_tags"]),
+            ("verify:linux:protected", runner["protected_tags"]),
+        ):
+            with self.subTest(job=name):
+                job = gitlab[name]
+                self.assertEqual(
+                    set(job),
+                    {
+                        "before_script",
+                        "image",
+                        "rules",
+                        "stage",
+                        "tags",
+                        "timeout",
+                        "interruptible",
+                        "variables",
+                        "script",
+                        "artifacts",
+                    },
+                )
+                self.assertEqual(job["stage"], "verify")
+                self.assertEqual(job["tags"], tags)
+                self.assertEqual(job["timeout"], f"{parameters['timeout_minutes']} minutes")
+                self.assertIs(job["interruptible"], True)
+                self.assertEqual(job["image"], runner["image"])
+                self.assertRegex(job["image"], PINNED_IMAGE)
+                self.assertTrue(
+                    job["image"].startswith(
+                        f"ghcr.io/jdx/mise:{parameters['supply']['mise_version']}-"
+                    )
+                )
+                self.assertEqual(
+                    job["before_script"],
+                    [
+                        "mise install --locked --jobs=1",
+                        *parameters["supply"]["checks"]["gitlab"],
+                        "mkdir -p build/evidence/ci",
+                    ],
+                )
+                self.assertEqual(job["script"], [PROOF_COMMAND])
+                self.assertEqual(job["variables"], expected_variables)
+                self.assertEqual(
+                    job["artifacts"],
+                    {
+                        "when": "always",
+                        "paths": ["build/evidence/ci/verification.json"],
+                        "expire_in": "14 days",
+                    },
+                )
         self.assertEqual(
-            contracts["variables"],
-            {
-                "UV_PYTHON_DOWNLOADS": "never",
-                "UV_CACHE_DIR": "/cache/uv",
-                "UV_LINK_MODE": "copy",
-                "UV_HTTP_RETRIES": "10",
-                "UV_HTTP_TIMEOUT": "120",
-                "UV_CONCURRENT_DOWNLOADS": "8",
-            },
+            gitlab["verify:linux:review"]["rules"][0],
+            {"if": "$ETHOS_OFFLINE_CANDIDATE", "when": "never"},
         )
-        python_job = gitlab["python 3.14"]
-        self.assertEqual(set(python_job), {"extends", "image", "variables"})
-        self.assertEqual(python_job["extends"], ".python-contracts")
-        self.assertEqual(python_job["variables"], {"PYTHON_VERSION": "3.14"})
-        security = gitlab["security"]
-        self.assertEqual(set(security), {"stage", "image", "variables", "script"})
-        self.assertEqual(security["stage"], "verify")
-        self.assertEqual(security["variables"], {"GIT_DEPTH": "0"})
-        self.assertEqual(security["image"]["entrypoint"], [""])
-        images = [python_job["image"], security["image"]["name"]]
-        declaration = (root / ".config" / "ci" / "pipeline.cue").read_text(encoding="utf-8")
-        versions = re.findall(
-            r'"(\d+\.\d+)"', declaration.split("_pythonVersions:")[1].split("]")[0]
-        )
-        # One uv image per declared Python version, plus the one security image.
-        self.assertEqual(len(images), len(versions) + 1)
-        pinned = re.compile(r"ghcr\.io/\S+@sha256:[0-9a-f]{64}")
-        self.assertTrue(all(pinned.fullmatch(image) for image in images))
-        tools = _locked_tools(root)
-        uv_images = [image for image in images if image.startswith("ghcr.io/astral-sh/uv:")]
-        self.assertEqual(len(uv_images), len(versions))
-        self.assertTrue(
-            all(
-                image.startswith(f"ghcr.io/astral-sh/uv:{tools['uv']}-python")
-                and any(f"-python{version}-" in image for version in versions)
-                for image in uv_images
-            )
-        )
-        gitleaks = tools["github:gitleaks/gitleaks"]
-        self.assertTrue(
-            security["image"]["name"].startswith(f"ghcr.io/gitleaks/gitleaks:v{gitleaks}@sha256:")
+        self.assertEqual(
+            gitlab["verify:linux:protected"]["rules"][1]["if"],
+            '$CI_COMMIT_REF_PROTECTED == "true" && '
+            '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main" || '
+            "$CI_COMMIT_TAG =~ /^v[^\\/]*$/)",
         )
 
-    def test_github_actions_is_an_independent_pinned_ci_plane(self):
+    def test_github_workflow_is_the_verification_model_for_the_github_runner(self):
         root = Path(__file__).resolve().parents[2]
-        workflow = root / ".github" / "workflows" / "verify.yml"
-        projection = parse_projection(workflow.read_text(encoding="utf-8"))
-        self.assertEqual(set(projection), {"name", "on", "permissions", "concurrency", "jobs"})
-        self.assertEqual(projection["name"], "Verify")
-        # Every ref that ETHOS publishes starts a run: the accepted branch, the release branch and
-        # each proposal; the candidate role stays local.
+        parameters = _verification_parameters(root)
+        workflow = parse_projection(
+            (root / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(set(workflow), {"name", "on", "permissions", "jobs"})
+        self.assertEqual(workflow["name"], parameters["name"])
         self.assertEqual(
-            projection["on"],
+            workflow["on"],
             {
-                "push": {"branches": ["dev", "main", "proposal/**"]},
-                "pull_request": {"branches": ["dev", "main"]},
+                "push": {
+                    "branches": [
+                        parameters["accepted_branch"],
+                        parameters["release_branch"],
+                        "proposal/**",
+                    ],
+                    "tags": ["v*"],
+                },
+                "pull_request": {
+                    "branches": [parameters["accepted_branch"], parameters["release_branch"]]
+                },
                 "workflow_dispatch": {},
             },
         )
-        self.assertEqual(projection["permissions"], {"contents": "read"})
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        self.assertEqual(set(workflow["jobs"]), {"verify"})
+        verify = workflow["jobs"]["verify"]
+        self.assertEqual(set(verify), {"runs-on", "timeout-minutes", "strategy", "steps"})
+        self.assertEqual(verify["runs-on"], "${{ matrix.os }}")
+        self.assertEqual(verify["timeout-minutes"], parameters["timeout_minutes"])
         self.assertEqual(
-            projection["concurrency"],
+            verify["strategy"],
+            {"fail-fast": False, "matrix": {"os": parameters["github"]["runners"]}},
+        )
+        steps = verify["steps"]
+        self.assertEqual(
+            [set(step) for step in steps],
+            [
+                {"uses", "with"},
+                {"uses", "with"},
+                {"name", "run"},
+                {"name", "run"},
+                {"name", "shell", "run"},
+                {"name", "run", "shell"},
+                {"uses", "if", "with"},
+            ],
+        )
+        uses = [step["uses"] for step in steps if "uses" in step]
+        self.assertEqual(len(uses), 3)
+        self.assertTrue(all(PINNED_ACTION.fullmatch(action) for action in uses))
+        self.assertEqual(
+            steps[0]["with"],
             {
-                "group": "verify-${{ github.workflow }}-${{ github.ref }}",
-                "cancel-in-progress": False,
+                "fetch-depth": 0,
+                "ref": "${{ github.event.pull_request.head.sha || github.sha }}",
             },
         )
-        jobs = projection["jobs"]
-        self.assertEqual(set(jobs), {"python-contracts", "security"})
-        python_contracts = jobs["python-contracts"]
-        self.assertEqual(set(python_contracts), {"name", "runs-on", "strategy", "steps"})
-        self.assertEqual(python_contracts["runs-on"], "ubuntu-24.04")
         self.assertEqual(
-            python_contracts["strategy"],
-            {"fail-fast": False, "matrix": {"python-version": ["3.14"]}},
+            steps[1]["with"],
+            {
+                "version": parameters["supply"]["mise_version"],
+                "install": False,
+                "cache": False,
+            },
         )
-        security = jobs["security"]
-        self.assertEqual(set(security), {"name", "runs-on", "steps"})
-        self.assertEqual(security["runs-on"], "ubuntu-24.04")
-        python_steps = python_contracts["steps"]
-        security_steps = security["steps"]
         self.assertEqual(
-            [set(step) for step in python_steps],
+            [step["run"] for step in steps if "run" in step],
             [
-                {"name", "uses"},
-                {"name", "uses", "with"},
-                {"name", "uses", "with"},
-                *({"name", "env", "run"} for _ in range(5)),
+                "mise install --locked --jobs=1",
+                *parameters["supply"]["checks"]["github"],
+                "mkdir -p build/evidence/ci",
+                PROOF_COMMAND,
             ],
         )
+        self.assertEqual(steps[-1]["if"], "always()")
         self.assertEqual(
-            [set(step) for step in security_steps],
-            [
-                {"name", "uses", "with"},
-                {"name", "uses", "env"},
-                {"name", "run"},
-                {"name", "run"},
-            ],
-        )
-        uses = [step["uses"] for step in python_steps + security_steps if "uses" in step]
-        self.assertEqual(len(uses), 5)
-        pinned = re.compile(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}")
-        self.assertTrue(all(pinned.fullmatch(action) for action in uses))
-        tools = _locked_tools(root)
-        self.assertEqual(
-            python_steps[1]["with"], {"python-version": "${{ matrix.python-version }}"}
-        )
-        self.assertEqual(python_steps[2]["with"], {"enable-cache": True, "version": tools["uv"]})
-        self.assertEqual(security_steps[0]["with"], {"fetch-depth": 0})
-        gitleaks = tools["github:gitleaks/gitleaks"]
-        self.assertEqual(
-            security_steps[1]["env"],
-            {"GITHUB_TOKEN": "${{ secrets.GITHUB_TOKEN }}", "GITLEAKS_VERSION": gitleaks},
-        )
-        self.assertEqual(
-            [step["env"] for step in python_steps if "env" in step],
-            [
-                {
-                    "UV_NO_MANAGED_PYTHON": "1",
-                    "UV_CACHE_DIR": "${{ github.workspace }}/build/runtime/tool-cache/uv",
-                    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
-                }
-            ]
-            * 5,
-        )
-        self.assertEqual(
-            [step["run"] for step in python_steps + security_steps if "run" in step],
-            [
-                "uv run --locked --python python python --version",
-                "uv run --locked --python python python tools/ci/run_tests.py",
-                "uv run --locked --python python python tools/ci/validate_schemas.py",
-                "uv run --locked --python python python tools/ci/check_documentation.py",
-                "uv run --locked --python python python tools/ci/check_source_topology.py",
-                "gitleaks version",
-                "gitleaks git --no-banner --redact=100 --exit-code 1 .",
-            ],
+            steps[-1]["with"],
+            {
+                "name": "verification-${{ matrix.os }}",
+                "path": "build/evidence/ci/verification.json",
+                "if-no-files-found": "error",
+                "retention-days": 14,
+            },
         )
 
 

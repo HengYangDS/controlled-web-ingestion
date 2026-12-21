@@ -16,8 +16,9 @@ authorization and expected HEAD binding.
 
 `mise run bootstrap` installs the locked tools and Python environment from
 `.config/mise/`; `mise run check` runs every repository check, and `mise run fix`
-regenerates the Forge pipelines from `.config/ci/pipeline.cue` and applies the
-formatters.
+applies ETHOS's format ownership. The Forge pipelines are generated from
+`.config/ci/verification.toml` by `ethos lane project`: preview its patch, then apply it
+with `--authorize --expect-head`.
 
 Follow [repository conventions](docs/reference/conventions.md) before committing:
 semantic units use one blank line, Python module-level definitions use two, and

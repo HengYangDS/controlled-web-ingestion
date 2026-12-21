@@ -118,7 +118,7 @@ network_policy = "offline"
 [[proof.gates]]
 id = "controlled-web-ingestion-ci-projection"
 kind = "lint"
-command = ["uv", "run", "--locked", "--offline", "python", "tools/ci/project.py", "--check"]
+command = ["ethos", "lane", "project", "--check", "--root", "."]
 dimensions = ["format"]
 execution_mode = "subprocess"
 evidence_class = "contract"

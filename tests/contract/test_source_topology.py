@@ -45,31 +45,26 @@ class SourceTopologyTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         for path in (
             root / "tools" / "ci" / "run_tests.py",
+            root / "tools" / "ci" / "validate_schemas.py",
             root / "tools" / "ci" / "check_documentation.py",
             root / "tools" / "ci" / "check_source_topology.py",
         ):
             with self.subTest(path=path):
                 self.assertTrue(path.is_file())
+        proof = [
+            "mise exec --locked -- ethos prove --host --execute --full --json > "
+            "build/evidence/ci/verification.json"
+        ]
         gitlab = parse_projection((root / ".gitlab-ci.yml").read_text(encoding="utf-8"))
-        self.assertEqual(
-            gitlab[".python-contracts"]["script"],
-            [
-                'uv run --locked --python "python${PYTHON_VERSION}" python tools/ci/run_tests.py',
-                'uv run --locked --python "python${PYTHON_VERSION}" python '
-                "tools/ci/validate_schemas.py",
-                'uv run --locked --python "python${PYTHON_VERSION}" python '
-                "tools/ci/check_documentation.py",
-                'uv run --locked --python "python${PYTHON_VERSION}" python '
-                "tools/ci/check_source_topology.py",
-            ],
+        for job in ("verify:linux:review", "verify:linux:protected"):
+            with self.subTest(provider="gitlab", job=job):
+                self.assertEqual(gitlab[job]["script"], proof)
+        workflow = parse_projection(
+            (root / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
         )
+        steps = workflow["jobs"]["verify"]["steps"]
         self.assertEqual(
-            gitlab["security"]["script"],
-            [
-                'git config --global --add safe.directory "$CI_PROJECT_DIR"',
-                "gitleaks version",
-                "gitleaks git --no-banner --redact=100 --exit-code 1 .",
-            ],
+            [step["run"] for step in steps if step.get("name", "").startswith("Execute")], proof
         )
 
 

@@ -139,10 +139,12 @@ No secrets, runtime state, bodies, or generated result files belong here.
 
 ### 4.3 `tools/`
 
-`tools/ci/` is the owner of every CI command. `.config/ci/pipeline.cue` models both
-Forge pipelines once, and `tools/ci/project.py` renders `.github/workflows/verify.yml` and
-`.gitlab-ci.yml` from it; they stay independent thin projections over those scripts rather
-than copies of Python, shell, security, or documentation logic. `tools/benchmark/` owns the
+`tools/ci/` is the owner of every CI command. `.config/ci/verification.toml` sets the parameters
+of the verification model that ETHOS ships, `.config/ci/pipeline.cue` instantiates it, and
+`ethos lane project` compiles `.github/workflows/verify.yml` and `.gitlab-ci.yml` from them; each
+hosted job installs the locked toolchain with mise and runs the full ETHOS proof, so the pipelines
+stay independent thin projections over those scripts rather than copies of Python, shell,
+security, or documentation logic. `tools/benchmark/` owns the
 framework comparison lane. The Firecrawl runtime lifecycle and workload validation belong to the
 product (`web-ingest`), and image acquisition is the native `docker compose pull --policy always`
 of the reviewed digests.
@@ -197,7 +199,8 @@ The repository owns its domain gates:
 
 - policy and redaction contract;
 - system schema validation;
-- the locked Python matrix that `.config/ci/pipeline.cue` declares;
+- the locked toolchain and Python matrix that `.config/mise/config.toml` declares and
+  `.config/ci/verification.toml` instantiates;
 - Firecrawl provenance;
 - authorized runtime validation and teardown;
 - GitHub Actions and GitLab hosted observations, both distinct from local
