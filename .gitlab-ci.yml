@@ -1,45 +1,71 @@
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE != "push" && $CI_PIPELINE_SOURCE != "web"
+    - if: $ETHOS_OFFLINE_CANDIDATE && $CI_COMMIT_REF_PROTECTED == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && ($CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "web")
+    - if: $ETHOS_OFFLINE_CANDIDATE
       when: never
-    - if: $CI_COMMIT_REF_PROTECTED == "true"
-      variables:
-        WIB_CI_RUNNER_TAG: ci-linux-arm64-container-protected
-    - variables:
-        WIB_CI_RUNNER_TAG: ci-linux-arm64-container
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^proposal\// && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH =~ /^proposal\// || $CI_COMMIT_TAG =~ /^v[^\/]*$/
 stages:
   - verify
-default:
+verify:linux:review:
+  before_script:
+    - mise install --locked --jobs=1
+    - mise run bootstrap
+    - mkdir -p build/evidence/ci
+  image: ghcr.io/jdx/mise:2026.12.14-debian@sha256:a323a0b3e5dd11d9ac5c7002277136b5f84eed26718e726b51be2c3409cac8e7
+  rules:
+    - if: $ETHOS_OFFLINE_CANDIDATE
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_COMMIT_BRANCH =~ /^proposal\// && $CI_PIPELINE_SOURCE == "push")
+  stage: verify
   tags:
-    - $WIB_CI_RUNNER_TAG
-.python-contracts:
-  stage: verify
+    - ci-linux-arm64-container
+  timeout: 60 minutes
+  interruptible: true
   variables:
-    UV_PYTHON_DOWNLOADS: never
-    UV_CACHE_DIR: /cache/uv
-    UV_LINK_MODE: copy
-    UV_HTTP_RETRIES: "10"
-    UV_HTTP_TIMEOUT: "120"
-    UV_CONCURRENT_DOWNLOADS: "8"
-  script:
-    - uv run --locked --python "python${PYTHON_VERSION}" python tools/ci/run_tests.py
-    - uv run --locked --python "python${PYTHON_VERSION}" python tools/ci/validate_schemas.py
-    - uv run --locked --python "python${PYTHON_VERSION}" python tools/ci/check_documentation.py
-    - uv run --locked --python "python${PYTHON_VERSION}" python tools/ci/check_source_topology.py
-python 3.14:
-  extends: .python-contracts
-  image: ghcr.io/astral-sh/uv:0.14.0-python3.14-trixie@sha256:aacd0adc5a22550481e9f2d0d74bf221b55f4d6180c65a6f9fe137314ed130ba
-  variables:
-    PYTHON_VERSION: "3.14"
-security:
-  stage: verify
-  image:
-    name: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-    entrypoint:
-      - ""
-  variables:
+    FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
     GIT_DEPTH: "0"
+    GIT_STRATEGY: clone
+    MISE_CONFIG_DIR: $CI_PROJECT_DIR/build/runtime/work/mise-config
+    MISE_CEILING_PATHS: $CI_PROJECT_DIR/..
+    MISE_TRUSTED_CONFIG_PATHS: $CI_PROJECT_DIR/.config/mise/config.toml
+    MISE_YES: "1"
   script:
-    - git config --global --add safe.directory "$CI_PROJECT_DIR"
-    - gitleaks version
-    - gitleaks git --no-banner --redact=100 --exit-code 1 .
+    - mise exec --locked -- ethos prove --host --execute --full --json > build/evidence/ci/verification.json
+  artifacts:
+    when: always
+    paths:
+      - build/evidence/ci/verification.json
+    expire_in: 14 days
+verify:linux:protected:
+  before_script:
+    - mise install --locked --jobs=1
+    - mise run bootstrap
+    - mkdir -p build/evidence/ci
+  image: ghcr.io/jdx/mise:2026.12.14-debian@sha256:a323a0b3e5dd11d9ac5c7002277136b5f84eed26718e726b51be2c3409cac8e7
+  rules:
+    - if: $ETHOS_OFFLINE_CANDIDATE
+      when: never
+    - if: $CI_COMMIT_REF_PROTECTED == "true" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_TAG =~ /^v[^\/]*$/)
+  stage: verify
+  tags:
+    - ci-linux-arm64-container-protected
+  timeout: 60 minutes
+  interruptible: true
+  variables:
+    FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
+    GIT_DEPTH: "0"
+    GIT_STRATEGY: clone
+    MISE_CONFIG_DIR: $CI_PROJECT_DIR/build/runtime/work/mise-config
+    MISE_CEILING_PATHS: $CI_PROJECT_DIR/..
+    MISE_TRUSTED_CONFIG_PATHS: $CI_PROJECT_DIR/.config/mise/config.toml
+    MISE_YES: "1"
+  script:
+    - mise exec --locked -- ethos prove --host --execute --full --json > build/evidence/ci/verification.json
+  artifacts:
+    when: always
+    paths:
+      - build/evidence/ci/verification.json
+    expire_in: 14 days

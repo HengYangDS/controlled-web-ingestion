@@ -5,6 +5,8 @@ name: Verify
       - dev
       - main
       - proposal/**
+    tags:
+      - v*
   pull_request:
     branches:
       - dev
@@ -12,74 +14,39 @@ name: Verify
   workflow_dispatch: {}
 permissions:
   contents: read
-concurrency:
-  group: verify-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
-  python-contracts:
-    name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-24.04
+  verify:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        python-version:
-          - "3.14"
+        os:
+          - ubuntu-24.04
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: ${{ matrix.python-version }}
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with:
-          enable-cache: true
-          version: 0.14.0
-      - name: Report the selected Python
-        env:
-          UV_NO_MANAGED_PYTHON: "1"
-          UV_CACHE_DIR: ${{ github.workspace }}/build/runtime/tool-cache/uv
-          PIP_DISABLE_PIP_VERSION_CHECK: "1"
-        run: uv run --locked --python python python --version
-      - name: Run the tests check
-        env:
-          UV_NO_MANAGED_PYTHON: "1"
-          UV_CACHE_DIR: ${{ github.workspace }}/build/runtime/tool-cache/uv
-          PIP_DISABLE_PIP_VERSION_CHECK: "1"
-        run: uv run --locked --python python python tools/ci/run_tests.py
-      - name: Run the schemas check
-        env:
-          UV_NO_MANAGED_PYTHON: "1"
-          UV_CACHE_DIR: ${{ github.workspace }}/build/runtime/tool-cache/uv
-          PIP_DISABLE_PIP_VERSION_CHECK: "1"
-        run: uv run --locked --python python python tools/ci/validate_schemas.py
-      - name: Run the documents check
-        env:
-          UV_NO_MANAGED_PYTHON: "1"
-          UV_CACHE_DIR: ${{ github.workspace }}/build/runtime/tool-cache/uv
-          PIP_DISABLE_PIP_VERSION_CHECK: "1"
-        run: uv run --locked --python python python tools/ci/check_documentation.py
-      - name: Run the topology check
-        env:
-          UV_NO_MANAGED_PYTHON: "1"
-          UV_CACHE_DIR: ${{ github.workspace }}/build/runtime/tool-cache/uv
-          PIP_DISABLE_PIP_VERSION_CHECK: "1"
-        run: uv run --locked --python python python tools/ci/check_source_topology.py
-  security:
-    name: Security
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - name: Run the pinned Gitleaks action
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_VERSION: 8.30.1
-      - name: Report the Gitleaks version
-        run: gitleaks version
-      - name: Run the repository security command
-        run: gitleaks git --no-banner --redact=100 --exit-code 1 .
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.12.14
+          install: false
+          cache: false
+      - name: Acquire locked product supply
+        run: mise install --locked --jobs=1
+      - name: Check locked supply
+        run: mise run bootstrap
+      - name: Prepare owned evidence directory
+        shell: bash
+        run: mkdir -p build/evidence/ci
+      - name: Execute installed verification
+        run: mise exec --locked -- ethos prove --host --execute --full --json > build/evidence/ci/verification.json
+        shell: bash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: verification-${{ matrix.os }}
+          path: build/evidence/ci/verification.json
+          if-no-files-found: error
+          retention-days: 14

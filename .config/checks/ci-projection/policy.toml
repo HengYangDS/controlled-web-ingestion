@@ -2,8 +2,10 @@ schema = "ethos-ci-template-consistency-v1"
 
 [compiler]
 source = ".config/ci/pipeline.cue"
-inputs = {}
-supply = { config = ".config/mise/config.toml", lock = ".config/mise/mise.lock" }
+# `common` names the verification model that ETHOS ships (resources/.config/ci/verification.cue)
+# and resolves at run time; this tree provides pipeline.cue, verification.toml and runners.toml.
+common = ".config/ci/verification.cue"
+inputs = { ci = ".config/ci/verification.toml" }
 
 [[projection]]
 provider = "github"
