@@ -69,6 +69,9 @@ declaration follows with the release that carries the model.
 - The paradigm still reports the screen gaps until the `[screen]` declaration lands with the next
   ETHOS release → the obligations are report-only, and the follow-up Change records the
   declaration and pin move.
+- A malformed command line still exits 2 with argparse's usage text on standard error and no
+  document → `parse_args` keeps argparse's exit-status meaning (a non-goal) and the parser tests
+  rely on its `SystemExit`; a refusal document for usage errors is left to a separate Change.
 
 ## Migration Plan
 
