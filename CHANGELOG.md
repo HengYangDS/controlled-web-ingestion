@@ -8,6 +8,12 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- Commands and CI checks render their results through `web_ingestion.presentation`: one JSON
+  document with `schema_version` and `ok` off a terminal or with the new `--json` flag, a human
+  frame on a terminal, and a `problem` of title, evidence, impact and fix on refusal, which now
+  exits with status 1 instead of raising. Diagnostics go to stderr through the `web_ingestion`
+  logger, as a human line on a terminal and one JSON object per line otherwise, with `LOG_FORMAT`
+  overriding the stream.
 - The repository declares the ETHOS release that governs it: `.config/mise/config.toml`
   pins `github:HengYangDS/ethos` 0.2.0-beta.14 with `locked_verify_provenance` on, in
   place of the `http:ethos` table that adoption now reports as a conflict; an install

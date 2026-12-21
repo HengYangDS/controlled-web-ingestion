@@ -78,9 +78,15 @@ class BrowserRouteTests(unittest.TestCase):
         preflight.assert_called_once()
         request, stage_root = runtime.call_args.args
         self.assertEqual((request.mode, stage_root), ("browser", Path("/tmp/stage")))
-        self.assertEqual(json.loads(printed.getvalue())["route"], "firecrawl")
+        document = json.loads(printed.getvalue())
+        self.assertEqual(list(document)[:2], ["schema_version", "ok"])
+        self.assertEqual(document["route"], "firecrawl")
+        self.assertIs(document["ok"], True)
 
     def test_browser_request_is_admitted_before_the_runtime_can_start(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
         from unittest.mock import patch
 
         from web_ingestion import IngestionError
@@ -88,16 +94,20 @@ class BrowserRouteTests(unittest.TestCase):
 
         private = [*BROWSER_ARGS]
         private[2] = "http://127.0.0.1/"
+        printed = io.StringIO()
         with (
             patch(
                 "web_ingestion.cli.IngestionController.preflight",
                 side_effect=IngestionError("blocked_ip:127.0.0.1"),
             ),
             patch("web_ingestion.cli.stage_with_firecrawl") as runtime,
+            redirect_stdout(printed),
         ):
-            with self.assertRaisesRegex(IngestionError, "blocked_ip"):
-                main(private)
+            self.assertEqual(main(private), 1)
         runtime.assert_not_called()
+        document = json.loads(printed.getvalue())
+        self.assertIs(document["ok"], False)
+        self.assertIn("blocked_ip", document["problem"]["evidence"])
 
 
 if __name__ == "__main__":

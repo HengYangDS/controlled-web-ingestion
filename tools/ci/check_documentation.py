@@ -10,6 +10,10 @@ import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from web_ingestion.presentation import Problem, Result, configure_logging, emit, logger
+
 CANONICAL = ("architecture", "decisions", "evidence", "reference", "start", "plans")
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
 TEXT_SUFFIXES = frozenset({".json", ".jsonl", ".md", ".py", ".sh", ".toml", ".yaml", ".yml"})
@@ -152,6 +156,7 @@ def has_required_front_matter(path: Path) -> bool:
 
 
 def main() -> int:
+    configure_logging()
     failures: list[str] = []
     docs = ROOT / "docs"
     paths: list[Path] = []
@@ -177,9 +182,28 @@ def main() -> int:
         if path.exists():
             failures.extend(text_layout_failures(path))
     if failures:
-        print("\n".join(failures), file=sys.stderr)
+        for failure in failures:
+            logger.error(failure, extra={"check": "check-documentation"})
+        emit(
+            Result(
+                command="check-documentation",
+                ok=False,
+                problem=Problem(
+                    title="Documentation check failed",
+                    evidence=f"{len(failures)} problem(s): {failures[0]}",
+                    impact="Canonical documents or tracked text break the documentation contract.",
+                    fix="Fix the reported problems and rerun check_documentation.py.",
+                ),
+            )
+        )
         return 1
-    print(f"documentation validated: {len(paths)} canonical documents")
+    emit(
+        Result(
+            command="check-documentation",
+            ok=True,
+            fields=(("documents", len(paths)),),
+        )
+    )
     return 0
 
 

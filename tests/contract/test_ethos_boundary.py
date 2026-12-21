@@ -94,6 +94,7 @@ class EthosAdopterBoundaryTests(unittest.TestCase):
                 "hashlib",
                 "ipaddress",
                 "json",
+                "logging",
                 "os",
                 "pathlib",
                 "posixpath",
@@ -109,6 +110,7 @@ class EthosAdopterBoundaryTests(unittest.TestCase):
                 "time",
                 "trafilatura",
                 "typing",
+                "unicodedata",
                 "urllib",
             },
         )

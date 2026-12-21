@@ -7,9 +7,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from web_ingestion.presentation import Problem, Result, configure_logging, emit, logger
 
 
 def main() -> int:
+    configure_logging()
     failures: list[str] = []
     for path in ROOT.glob("*.py"):
         failures.append(f"root implementation module is forbidden: {path.name}")
@@ -35,9 +39,22 @@ def main() -> int:
         if "tools.benchmark" in content or "run_framework_comparison" in content:
             failures.append(f"runtime package imports benchmark lane: {path.relative_to(ROOT)}")
     if failures:
-        print("\n".join(failures), file=sys.stderr)
+        for failure in failures:
+            logger.error(failure, extra={"check": "check-source-topology"})
+        emit(
+            Result(
+                command="check-source-topology",
+                ok=False,
+                problem=Problem(
+                    title="Source topology check failed",
+                    evidence=f"{len(failures)} problem(s): {failures[0]}",
+                    impact="Runtime, system, tool or test ownership drifted from the topology.",
+                    fix="Fix the reported problems and rerun check_source_topology.py.",
+                ),
+            )
+        )
         return 1
-    print("source topology validated")
+    emit(Result(command="check-source-topology", ok=True))
     return 0
 
 

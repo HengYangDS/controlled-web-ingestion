@@ -14,6 +14,7 @@ import json
 import os
 import re
 import resource
+import sys
 import time
 import urllib.request
 import urllib.robotparser
@@ -23,6 +24,10 @@ from typing import Any
 from urllib.parse import urldefrag, urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from web_ingestion.presentation import Result, emit
+
 RUNTIME_DIR = ROOT / ".runtime"
 REQUIRED_FIELDS = {
     "candidate",
@@ -517,13 +522,17 @@ def main(argv: list[str] | None = None) -> int:
             error=safe_error(exc),
         )
     write_record(args.output, record)
-    print(
-        json.dumps(
-            {
-                key: record[key]
-                for key in ("candidate", "case", "status", "discovered_count", "error")
-            },
-            ensure_ascii=False,
+    emit(
+        Result(
+            command="benchmark",
+            ok=record["status"] != "error",
+            fields=(
+                ("candidate", record["candidate"]),
+                ("case", record["case"]),
+                ("status", record["status"]),
+                ("discovered_count", record["discovered_count"]),
+                ("error", record["error"]),
+            ),
         )
     )
     return 0

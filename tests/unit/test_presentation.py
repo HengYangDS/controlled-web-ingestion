@@ -1,0 +1,138 @@
+import io
+import json
+import logging
+import os
+import unicodedata
+import unittest
+from contextlib import redirect_stderr
+from unittest import mock
+
+from web_ingestion.presentation import (
+    Problem,
+    Result,
+    configure_logging,
+    emit,
+    logger,
+    render_document,
+    render_frame,
+)
+
+
+class _Terminal(io.StringIO):
+    def isatty(self) -> bool:
+        return True
+
+
+def _width(text: str) -> int:
+    return sum(2 if unicodedata.east_asian_width(char) in {"F", "W"} else 1 for char in text)
+
+
+class DocumentTests(unittest.TestCase):
+    def test_document_opens_with_schema_version_and_ok_before_other_fields(self):
+        result = Result(
+            "ingest",
+            True,
+            fields=(("stage_receipt", "/tmp/stage/staging/r.json"), ("route", "static")),
+        )
+        text = render_document(result)
+        self.assertTrue(text.endswith("\n"))
+        self.assertIn('\n  "ok": true,\n', text)
+        self.assertIn('\n  "route": "static"', text)
+        document = json.loads(text)
+        self.assertEqual(list(document), ["schema_version", "ok", "stage_receipt", "route"])
+        self.assertEqual(document["schema_version"], 1)
+
+    def test_refusal_document_carries_a_problem_of_four_fields(self):
+        problem = Problem(
+            "ingest refused",
+            "blocked_ip:127.0.0.1",
+            "No staging receipt was written.",
+            "Correct the condition and run web-ingest ingest again.",
+        )
+        document = json.loads(render_document(Result("ingest", False, problem=problem)))
+        self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+        self.assertIs(document["ok"], False)
+        self.assertEqual(list(document["problem"]), ["title", "evidence", "impact", "fix"])
+
+
+class FrameTests(unittest.TestCase):
+    def test_frame_names_the_command_and_state_first_and_aligns_labelled_fields(self):
+        result = Result(
+            "ingest",
+            True,
+            fields=(("stage_receipt", "/tmp/stage/staging/r.json"), ("route", "static")),
+            next_command="web-ingest promote --stage-root /tmp/stage",
+        )
+        lines = render_frame(result).splitlines()
+        self.assertEqual(lines[0], "ingest: ok")
+        self.assertEqual(lines[1], "  stage_receipt  /tmp/stage/staging/r.json")
+        self.assertEqual(lines[2], "  route          static")
+        self.assertEqual(lines[3], "  next           web-ingest promote --stage-root /tmp/stage")
+
+    def test_refusal_frame_states_title_evidence_impact_and_fix(self):
+        problem = Problem("ingest refused", "blocked_ip", "No receipt written.", "Fix it.")
+        frame = render_frame(Result("ingest", False, problem=problem))
+        lines = frame.splitlines()
+        self.assertEqual(lines[0], "ingest: refused")
+        self.assertEqual(
+            [line.split()[0] for line in lines[1:]],
+            ["title", "evidence", "impact", "fix"],
+        )
+        self.assertNotIn("\x1b", frame)
+
+    def test_frame_wraps_to_the_given_display_width_counting_wide_characters(self):
+        result = Result("note", True, fields=(("text", "ab 数据 cd"),))
+        lines = render_frame(result, width=14).splitlines()
+        self.assertTrue(all(_width(line) <= 14 for line in lines), lines)
+        self.assertGreater(len(lines), 2)
+        self.assertTrue(lines[1].startswith("  text  "))
+
+    def test_emit_writes_the_document_off_a_terminal_and_the_frame_on_one(self):
+        result = Result("ingest", True, fields=(("route", "static"),))
+        piped = io.StringIO()
+        emit(result, stream=piped)
+        self.assertEqual(json.loads(piped.getvalue())["route"], "static")
+        terminal = _Terminal()
+        emit(result, stream=terminal)
+        self.assertEqual(terminal.getvalue().splitlines()[0], "ingest: ok")
+        forced = _Terminal()
+        emit(result, json_output=True, stream=forced)
+        self.assertEqual(json.loads(forced.getvalue())["schema_version"], 1)
+
+
+class LoggingTests(unittest.TestCase):
+    def test_logger_writes_one_json_object_per_line_off_a_terminal(self):
+        stream = io.StringIO()
+        with redirect_stderr(stream), mock.patch.dict(os.environ, {"LOG_FORMAT": "json"}):
+            configure_logging()
+            logger.error("failed", extra={"check": "demo"})
+        self.assertEqual(
+            json.loads(stream.getvalue()),
+            {"check": "demo", "level": "error", "message": "failed"},
+        )
+        self.assertEqual(len(stream.getvalue().splitlines()), 1)
+
+    def test_logger_writes_a_human_record_on_a_terminal(self):
+        stream = _Terminal()
+        with redirect_stderr(stream), mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("LOG_FORMAT", None)
+            configure_logging()
+            logger.error("failed", extra={"check": "demo"})
+        self.assertEqual(stream.getvalue(), "error: failed check=demo\n")
+
+    def test_log_format_overrides_the_stream(self):
+        stream = io.StringIO()
+        with redirect_stderr(stream), mock.patch.dict(os.environ, {"LOG_FORMAT": "human"}):
+            configure_logging()
+            logger.info("note")
+        self.assertEqual(stream.getvalue(), "info: note\n")
+
+    def test_default_level_is_info_and_debug_is_enabled_by_the_caller(self):
+        configure_logging()
+        self.assertEqual(logger.level, logging.INFO)
+        configure_logging(debug=True)
+        self.assertEqual(logger.level, logging.DEBUG)
+
+
+if __name__ == "__main__":
+    unittest.main()

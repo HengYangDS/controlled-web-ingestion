@@ -11,11 +11,19 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from web_ingestion.presentation import Problem, Result, configure_logging, emit, logger
+
 MODEL = ".config/ci/pipeline.cue"
 PROJECTIONS = {
     "github": Path(".github/workflows/verify.yml"),
     "gitlab": Path(".gitlab-ci.yml"),
 }
+
+
+class ProjectError(RuntimeError):
+    """The CI projection cannot run with the locked toolchain."""
 
 
 def cue_executable() -> str:
@@ -24,12 +32,12 @@ def cue_executable() -> str:
     version = tools["tools"]["cue"]
     cue = shutil.which("cue")
     if cue is None:
-        raise SystemExit("cue is not on PATH; run `mise run bootstrap`")
+        raise ProjectError("cue is not on PATH; run `mise run bootstrap`")
     observed = subprocess.run(
         (cue, "version"), check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL
     ).stdout
     if not observed.startswith(f"cue version v{version}\n"):
-        raise SystemExit(f"cue {version} is required; run the check through `mise run check`")
+        raise ProjectError(f"cue {version} is required; run the check through `mise run check`")
     return cue
 
 
@@ -48,7 +56,23 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--check", action="store_true", help="fail when a projection differs")
     mode.add_argument("--write", action="store_true", help="write every projection")
     args = parser.parse_args(argv)
-    cue = cue_executable()
+    configure_logging()
+    try:
+        cue = cue_executable()
+    except ProjectError as error:
+        emit(
+            Result(
+                command="project",
+                ok=False,
+                problem=Problem(
+                    title="Pipeline projection refused",
+                    evidence=str(error),
+                    impact="No pipeline projection was rendered or checked.",
+                    fix="Run the command through `mise run check` or `mise run fix`.",
+                ),
+            )
+        )
+        return 1
     drifted = []
     for expression, relative in PROJECTIONS.items():
         expected = render(cue, expression)
@@ -58,8 +82,33 @@ def main(argv: list[str] | None = None) -> int:
         elif not path.is_file() or path.read_bytes() != expected:
             drifted.append(relative.as_posix())
     for relative in drifted:
-        print(f"{relative} differs from {MODEL}; run `mise run fix`", file=sys.stderr)
-    return 1 if drifted else 0
+        logger.error(
+            f"{relative} differs from {MODEL}; run `mise run fix`",
+            extra={"projection": relative, "model": MODEL},
+        )
+    if drifted:
+        emit(
+            Result(
+                command="project",
+                ok=False,
+                problem=Problem(
+                    title="Pipeline projections drifted",
+                    evidence=f"{len(drifted)} projection(s) differ from {MODEL}: "
+                    + ", ".join(drifted),
+                    impact="The hosted pipelines do not match the declared CI model.",
+                    fix="Run `mise run fix` to regenerate them.",
+                ),
+            )
+        )
+        return 1
+    emit(
+        Result(
+            command="project",
+            ok=True,
+            fields=(("mode", "write" if args.write else "check"),),
+        )
+    )
+    return 0
 
 
 if __name__ == "__main__":

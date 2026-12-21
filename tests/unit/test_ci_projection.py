@@ -1,8 +1,10 @@
 import importlib.util
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -31,19 +33,35 @@ class CiProjectionTests(unittest.TestCase):
             self.addCleanup(patch.stop)
 
     def test_write_renders_every_projection_from_the_model(self):
-        self.assertEqual(project.main(["--write"]), 0)
+        written = io.StringIO()
+        with redirect_stdout(written):
+            self.assertEqual(project.main(["--write"]), 0)
         for name, relative in project.PROJECTIONS.items():
             self.assertEqual((self.root / relative).read_bytes(), f"{name}\n".encode())
-        self.assertEqual(project.main(["--check"]), 0)
+        checked = io.StringIO()
+        with redirect_stdout(checked):
+            self.assertEqual(project.main(["--check"]), 0)
+        self.assertEqual(
+            json.loads(written.getvalue()),
+            {"schema_version": 1, "ok": True, "mode": "write"},
+        )
+        self.assertEqual(
+            json.loads(checked.getvalue()),
+            {"schema_version": 1, "ok": True, "mode": "check"},
+        )
 
     def test_check_names_each_projection_that_differs_from_the_model(self):
         project.main(["--write"])
         (self.root / ".gitlab-ci.yml").write_text("edited by hand\n", encoding="utf-8")
         stderr = io.StringIO()
-        with redirect_stderr(stderr):
+        stdout = io.StringIO()
+        with redirect_stderr(stderr), redirect_stdout(stdout):
             self.assertEqual(project.main(["--check"]), 1)
         self.assertIn(".gitlab-ci.yml differs from .config/ci/pipeline.cue", stderr.getvalue())
         self.assertNotIn("verify.yml", stderr.getvalue())
+        document = json.loads(stdout.getvalue())
+        self.assertIs(document["ok"], False)
+        self.assertIn(".gitlab-ci.yml", document["problem"]["evidence"])
 
 
 if __name__ == "__main__":
