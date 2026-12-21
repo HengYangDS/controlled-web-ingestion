@@ -11,8 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import Any
-    from typing import TextIO
+    from typing import Any, TextIO
 
 SCHEMA_VERSION = 1
 LOGGER_NAME = "web_ingestion"
@@ -83,8 +82,8 @@ def _wrap(text: str, width: int) -> list[str]:
                 if cells > width:
                     break
                 cut = index + 1
-            # A wide character wider than the room still advances, so the loop terminates; the line
-            # can exceed the requested width only when the width is below the indent plus that character.
+            # A wide character wider than the room still advances, so the loop terminates; the
+            # line exceeds the width only when it is below the indent plus that character.
             cut = max(cut, 1)
             lines.append(word[:cut])
             word = word[cut:]

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -26,7 +27,12 @@ from urllib.parse import urldefrag, urljoin, urlparse
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from web_ingestion.presentation import Problem, Result, configure_logging, emit, logger
+_presentation = importlib.import_module("web_ingestion.presentation")
+Problem = _presentation.Problem
+Result = _presentation.Result
+configure_logging = _presentation.configure_logging
+emit = _presentation.emit
+logger = _presentation.logger
 
 RUNTIME_DIR = ROOT / ".runtime"
 REQUIRED_FIELDS = {

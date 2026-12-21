@@ -290,7 +290,6 @@ class BenchmarkOutputTests(unittest.TestCase):
         import io
         import json
         from contextlib import redirect_stderr, redirect_stdout
-        from pathlib import Path
 
         from tools.benchmark import run_framework_comparison
 

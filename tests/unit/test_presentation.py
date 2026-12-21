@@ -94,7 +94,7 @@ class FrameTests(unittest.TestCase):
         self.assertTrue(lines[1].startswith("  text  "))
 
     def test_frame_keeps_a_wide_character_wider_than_the_room_left(self):
-        # Width 9 is below the eight-cell indent plus the two-cell character, so the line cannot fit.
+        # Width 9 is below the eight-cell indent plus the two-cell character, so it cannot fit.
         result = Result("note", True, fields=(("text", "数据"),))
         lines = render_frame(result, width=9).splitlines()
         self.assertEqual(lines[1], "  text  数")

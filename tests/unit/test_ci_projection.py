@@ -3,8 +3,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stderr
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 

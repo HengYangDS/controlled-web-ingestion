@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 import re
 import subprocess
 import sys
@@ -12,7 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from web_ingestion.presentation import Problem, Result, configure_logging, emit, logger
+_presentation = importlib.import_module("web_ingestion.presentation")
+Problem = _presentation.Problem
+Result = _presentation.Result
+configure_logging = _presentation.configure_logging
+emit = _presentation.emit
+logger = _presentation.logger
 
 CANONICAL = ("architecture", "decisions", "evidence", "reference", "start", "plans")
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
