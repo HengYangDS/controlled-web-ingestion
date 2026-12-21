@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:evidence-chronicle-2026-07-14
 role: index
-state: active
-relations:
-  canonical_for: proof interpretations dated 2026-07-14
+state: canonical
+relations: {}
 ---
 
 # Chronicle — 2026-07-14

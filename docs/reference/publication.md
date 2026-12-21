@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:publication-boundary
 role: reference
-state: active
-relations:
-  canonical_for: portable publication and evidence boundary
+state: canonical
+relations: {}
 ---
 
 # Publication Boundary

@@ -4,8 +4,8 @@ role: decision
 state: canonical
 decision_id: DR-0002
 decision_status: accepted
+date: 2026-10-14
 relations:
-  canonical_for: ETHOS branch-role and protected publication boundary
   governed_by: docs/decisions/dr-0001-ethos-adopter-boundary.md
 ---
 

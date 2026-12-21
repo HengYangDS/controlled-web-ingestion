@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:cli
 role: reference
-state: active
-relations:
-  canonical_for: user-facing command contract
+state: canonical
+relations: {}
 ---
 
 # CLI Reference

@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:repository-conventions
 role: reference
-state: active
+state: canonical
 relations:
-  canonical_for: repository text layout and formatting boundaries
   enforced_by: tools/ci/check_documentation.py
 ---
 

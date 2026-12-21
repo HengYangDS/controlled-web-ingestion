@@ -1,7 +1,7 @@
 ---
 subject: controlled-web-ingestion:ethos-governance
 role: how-to
-state: active
+state: canonical
 relations:
   implements: docs/decisions/dr-0001-ethos-adopter-boundary.md
 ---

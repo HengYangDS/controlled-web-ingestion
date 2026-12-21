@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:history
 role: index
-state: active
-relations:
-  canonical_for: superseded benchmark and migration narrative
+state: canonical
+relations: {}
 ---
 
 # History

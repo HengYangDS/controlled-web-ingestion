@@ -2,8 +2,7 @@
 subject: controlled-web-ingestion:documentation
 role: index
 state: canonical
-relations:
-  canonical_for: documentation navigation and semantic lanes
+relations: {}
 ---
 
 # Documentation

@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:evidence
 role: index
-state: active
-relations:
-  canonical_for: proof classification and evidence admission
+state: canonical
+relations: {}
 ---
 
 # Evidence Index

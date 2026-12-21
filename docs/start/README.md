@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:start-navigation
 role: index
-state: active
-relations:
-  canonical_for: start navigation
+state: canonical
+relations: {}
 ---
 
 # Start

@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:start
 role: how-to
-state: active
+state: canonical
 relations:
-  canonical_for: first-run, contribution and evidence path
   governed_by: docs/architecture/controlled-web-ingestion-topology.md
 ---
 

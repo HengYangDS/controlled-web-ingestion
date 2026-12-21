@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:admission
 role: reference
-state: active
+state: canonical
 relations:
-  canonical_for: future controlled-ingestion admission packet
   governed_by: docs/decisions/dr-0004-controlled-web-ingestion-position.md
   runtime: docs/reference/runtime-validation.md
 ---

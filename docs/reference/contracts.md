@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:contracts
 role: reference
-state: active
-relations:
-  canonical_for: policy, receipt, bridge and schema contract
+state: canonical
+relations: {}
 ---
 
 # Contracts

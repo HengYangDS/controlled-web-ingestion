@@ -1,7 +1,7 @@
 ---
 subject: controlled-web-ingestion:local-proof-2026-07-14
 role: evidence
-state: active
+state: canonical
 relations:
   evidence: evidence/verification/2026-07-14-controlled-web-ingestion-local-proof.json
   runtime: evidence/verification/2026-07-14-controlled-web-ingestion-runtime-validation.json

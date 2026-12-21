@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:evidence-chronicle
 role: index
-state: active
-relations:
-  canonical_for: dated proof interpretations
+state: canonical
+relations: {}
 ---
 
 # Evidence Chronicle

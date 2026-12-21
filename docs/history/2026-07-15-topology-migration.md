@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:topology-migration-2026-07-15
 role: history
-state: active
+state: canonical
 relations:
-  canonical_for: migration map from M1-M5 experiment records to controlled-ingestion governance
   current_topology: docs/architecture/controlled-web-ingestion-topology.md
 ---
 

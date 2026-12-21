@@ -4,8 +4,8 @@ role: decision
 state: canonical
 decision_id: DR-0003
 decision_status: accepted
+date: 2026-10-14
 relations:
-  canonical_for: GitHub and GitLab independent repository and CI/CD planes
   governed_by: docs/decisions/dr-0001-ethos-adopter-boundary.md
   delivery_train: docs/decisions/dr-0002-delivery-train-boundary.md
 ---

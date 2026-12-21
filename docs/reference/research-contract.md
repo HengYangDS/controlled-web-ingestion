@@ -1,9 +1,8 @@
 ---
 subject: research:knowledge-systems:controlled-web-ingestion
 role: reference
-state: active
-relations:
-  canonical_for: Research Knowledge Systems portfolio interface
+state: canonical
+relations: {}
 ---
 
 # Research Contract

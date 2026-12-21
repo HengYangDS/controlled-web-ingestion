@@ -1,7 +1,7 @@
 ---
 subject: controlled-web-ingestion:ethos-adopter-proof-2026-07-14
 role: evidence
-state: active
+state: canonical
 relations:
   proof: .ethos/state/proof/60b1d4615251ccf9450c68836d6ffd910a6b0cd4.json
   decision: docs/decisions/dr-0001-ethos-adopter-boundary.md

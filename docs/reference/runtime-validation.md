@@ -1,9 +1,8 @@
 ---
 subject: controlled-web-ingestion:runtime-validation
 role: reference
-state: active
-relations:
-  canonical_for: Firecrawl admission and teardown proof
+state: canonical
+relations: {}
 ---
 
 # Runtime Validation

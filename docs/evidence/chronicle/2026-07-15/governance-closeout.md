@@ -1,7 +1,7 @@
 ---
 subject: controlled-web-ingestion:governance-closeout-2026-07-15
 role: evidence
-state: active
+state: canonical
 relations:
   evidence: evidence/verification/2026-07-15-controlled-web-ingestion-governance-closeout.json
   decision: docs/decisions/dr-0002-delivery-train-boundary.md

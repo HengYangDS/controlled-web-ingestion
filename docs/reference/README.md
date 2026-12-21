@@ -2,8 +2,7 @@
 subject: controlled-web-ingestion:reference-index
 role: index
 state: canonical
-relations:
-  canonical_for: stable contracts and operational reference
+relations: {}
 ---
 
 # Reference

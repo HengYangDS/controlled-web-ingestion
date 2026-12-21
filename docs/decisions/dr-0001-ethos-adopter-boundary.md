@@ -4,8 +4,8 @@ role: decision
 state: canonical
 decision_id: DR-0001
 decision_status: accepted
+date: 2026-10-14
 relations:
-  canonical_for: ETHOS adoption authority boundary
   references: docs/reference/research-contract.md
 ---
 

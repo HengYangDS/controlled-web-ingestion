@@ -4,8 +4,8 @@ role: decision
 state: canonical
 decision_id: DR-0004
 decision_status: accepted
+date: 2026-10-14
 relations:
-  canonical_for: repository identity and non-goals
   implemented_by: docs/architecture/controlled-web-ingestion-topology.md
 ---
 

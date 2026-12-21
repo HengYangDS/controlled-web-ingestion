@@ -1,7 +1,7 @@
 ---
 subject: web-ingestion:topology-implementation
 role: plan
-state: active
+state: canonical
 relations:
   implements: docs/architecture/controlled-web-ingestion-topology.md
   supersedes: docs/plans/2026-07-14-web-ingestion-m2-m5-implementation.md

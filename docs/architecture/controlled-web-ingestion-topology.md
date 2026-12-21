@@ -1,9 +1,8 @@
 ---
 subject: web-ingestion:topology
 role: reference
-state: active
+state: canonical
 relations:
-  canonical_for: controlled-web-ingestion repository topology and ETHOS adoption boundary
   supersedes: flat benchmark-root organization
   implemented_by: docs/plans/2026-07-14-controlled-web-ingestion-topology-implementation.md
 ---
