@@ -1,12 +1,16 @@
 ---
-subject: controlled-web-ingestion:position
+subject: controlled-web-ingestion:decision:controlled-web-ingestion-position
 role: decision
 state: canonical
 decision_id: DR-0004
 decision_status: accepted
 date: 2026-10-14
 relations:
-  implemented_by: docs/architecture/controlled-web-ingestion-topology.md
+  current_owner:
+    - ../../pyproject.toml
+    - ../architecture/controlled-web-ingestion-topology.md
+---
+
 ---
 
 # DR-0004: Controlled Web Ingestion is the repository identity

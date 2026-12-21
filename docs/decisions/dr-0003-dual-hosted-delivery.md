@@ -1,13 +1,16 @@
 ---
-subject: controlled-web-ingestion:dual-hosted-delivery
+subject: controlled-web-ingestion:decision:dual-hosted-delivery
 role: decision
 state: canonical
 decision_id: DR-0003
 decision_status: accepted
 date: 2026-10-14
 relations:
-  governed_by: docs/decisions/dr-0001-ethos-adopter-boundary.md
-  delivery_train: docs/decisions/dr-0002-delivery-train-boundary.md
+  current_owner:
+    - ../../.ethos/release.toml
+    - ../../.config/ci/verification.toml
+---
+
 ---
 
 # DR-0003: Operate GitHub and GitLab as independent delivery planes
@@ -65,7 +68,8 @@ records the request as merged. Neither platform's result publishes the other's
 
 - `.github/workflows/verify.yml` and `.gitlab-ci.yml` are thin, independent
   host projections over the same owner scripts under `tools/ci/`, generated
-  from the one verification model declared in `.config/ci/verification.toml`.
+  from the one verification model that ETHOS ships, instantiated by
+  `.config/ci/pipeline.cue` from the parameters in `.config/ci/verification.toml`.
 - GitHub action references are pinned to reviewed commit identifiers and run
   with least-privilege `contents: read` permissions.
 - Each publication receipt names platform, repository identity, source head,
@@ -74,8 +78,8 @@ records the request as merged. Neither platform's result publishes the other's
 - A platform outage is an external block for that platform. It is not a reason
   to weaken gates, create a personal permanent runner, or substitute historical
   proof.
-- GitLab CI runs only on the project-locked runner pair `ci-p473-linux-arm64-docker-review` and
-  `ci-p473-linux-arm64-docker-protected` on the dedicated CI Linux ARM64 host. Ref protection
+- GitLab CI runs only on the project-locked runner pair `ci-linux-arm64-container` and
+  `ci-linux-arm64-container-protected` on the dedicated CI Linux ARM64 host. Ref protection
   selects the runner, and every job runs in a digest-pinned image from the runners' allowlist,
   without privileged mode or the host Docker socket. This pair is the declared GitLab runner
   contract while the organization offers no instance or group runner, and such a runner replaces

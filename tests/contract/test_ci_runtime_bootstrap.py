@@ -14,12 +14,6 @@ PINNED_ACTION = re.compile(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}")
 PINNED_IMAGE = re.compile(r"ghcr\.io/[\w.-]+/[\w.-]+:[\w.-]+@sha256:[0-9a-f]{64}")
 
 
-def _locked_tools(root):
-    """Return the tool versions that mise, the toolchain owner, declares."""
-    config = (root / ".config" / "mise" / "config.toml").read_text(encoding="utf-8")
-    return tomllib.loads(config)["tools"]
-
-
 def _verification_parameters(root):
     """Return the parameters that ETHOS compiles into the Forge pipelines."""
     text = (root / ".config" / "ci" / "verification.toml").read_text(encoding="utf-8")
@@ -27,7 +21,7 @@ def _verification_parameters(root):
 
 
 class CiRuntimeBootstrapTests(unittest.TestCase):
-    def test_ci_runs_owner_commands_through_locked_uv(self):
+    def test_owner_checks_and_profile_gates_are_declared(self):
         root = Path(__file__).resolve().parents[2]
         self.assertEqual(
             sorted(path.name for path in (root / "tools" / "ci").iterdir() if path.is_file()),
@@ -70,12 +64,47 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
         )
         profile = tomllib.loads((root / ".ethos" / "profile.toml").read_text(encoding="utf-8"))
         gates = {gate["id"]: gate for gate in profile["proof"]["gates"]}
-        python_gates = [
-            gate
-            for gate in gates.values()
-            if gate.get("command", [])[:5] == ["uv", "run", "--locked", "--offline", "python"]
-        ]
-        self.assertEqual(len(python_gates), 4)
+        self.assertEqual(
+            {
+                gate_id: gate["command"]
+                for gate_id, gate in gates.items()
+                if gate.get("command", [])[:5] == ["uv", "run", "--locked", "--offline", "python"]
+            },
+            {
+                "controlled-web-ingestion-tests": [
+                    "uv",
+                    "run",
+                    "--locked",
+                    "--offline",
+                    "python",
+                    "tools/ci/run_tests.py",
+                ],
+                "controlled-web-ingestion-static": [
+                    "uv",
+                    "run",
+                    "--locked",
+                    "--offline",
+                    "python",
+                    "tools/ci/check_source_topology.py",
+                ],
+                "controlled-web-ingestion-schemas": [
+                    "uv",
+                    "run",
+                    "--locked",
+                    "--offline",
+                    "python",
+                    "tools/ci/validate_schemas.py",
+                ],
+                "controlled-web-ingestion-docs": [
+                    "uv",
+                    "run",
+                    "--locked",
+                    "--offline",
+                    "python",
+                    "tools/ci/check_documentation.py",
+                ],
+            },
+        )
         self.assertEqual(
             gates["controlled-web-ingestion-ci-projection"]["command"],
             ["ethos", "lane", "project", "--check", "--root", "."],

@@ -1,12 +1,16 @@
 ---
-subject: controlled-web-ingestion:delivery-train-boundary
+subject: controlled-web-ingestion:decision:delivery-train-boundary
 role: decision
 state: canonical
 decision_id: DR-0002
 decision_status: accepted
 date: 2026-10-14
 relations:
-  governed_by: docs/decisions/dr-0001-ethos-adopter-boundary.md
+  current_owner:
+    - ../../.ethos/release.toml
+    - ../../.config/ci/verification.toml
+---
+
 ---
 
 # DR-0002: Separate the published root from the ETHOS authoring train

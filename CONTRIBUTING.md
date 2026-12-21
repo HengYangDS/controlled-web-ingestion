@@ -18,7 +18,7 @@ authorization and expected HEAD binding.
 `.config/mise/`; `mise run check` runs every repository check, and `mise run fix`
 applies ETHOS's format ownership. The Forge pipelines are generated from
 `.config/ci/verification.toml` by `ethos lane project`: preview its patch, then apply it
-with `--authorize --expect-head`.
+with `--apply --authorize --expect-head <head> --patch <preview.patch>`.
 
 Follow [repository conventions](docs/reference/conventions.md) before committing:
 semantic units use one blank line, Python module-level definitions use two, and

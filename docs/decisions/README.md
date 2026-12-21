@@ -1,24 +1,27 @@
 ---
-subject: controlled-web-ingestion:decisions
+subject: controlled-web-ingestion:docs:decisions
 role: index
 state: canonical
-relations: {}
+relations:
+  part_of: ../README.md
 ---
 
-# Decisions
+# Decision Records
 
-The accepted decisions establish repository identity, ETHOS adoption scope and the delivery-train
-boundary, and independent hosted delivery.
+Purpose: list the decision records of Controlled Web Ingestion by number, with the status of each
+and the day it was decided.
 
-| Record                                                  | Ruling                                                     | Status   |
-| ------------------------------------------------------- | ---------------------------------------------------------- | -------- |
-| [DR-0001](dr-0001-ethos-adopter-boundary.md)            | Adopt ETHOS as governance, not runtime ownership           | accepted |
-| [DR-0002](dr-0002-delivery-train-boundary.md)           | Separate the published root from the ETHOS authoring train | accepted |
-| [DR-0003](dr-0003-dual-hosted-delivery.md)              | Operate GitHub and GitLab as independent delivery planes   | accepted |
-| [DR-0004](dr-0004-controlled-web-ingestion-position.md) | Controlled Web Ingestion is the repository identity        | accepted |
+See also: the Docs Registry contract at `docs/governance/docs-registry.md`, which `ethos status
+--json` names among the documentation sources; it fixes this page's form and the metadata, body and
+marks of each record.
 
-## Dependencies
+| Record                                                                                                       | Status   | Date       |
+| ------------------------------------------------------------------------------------------------------------ | -------- | ---------- |
+| [DR-0001: Adopt ETHOS as governance, not runtime ownership](dr-0001-ethos-adopter-boundary.md)               | Accepted | 2026-10-14 |
+| [DR-0002: Separate the published root from the ETHOS authoring train](dr-0002-delivery-train-boundary.md)    | Accepted | 2026-10-14 |
+| [DR-0003: Operate GitHub and GitLab as independent delivery planes](dr-0003-dual-hosted-delivery.md)         | Accepted | 2026-10-14 |
+| [DR-0004: Controlled Web Ingestion is the repository identity](dr-0004-controlled-web-ingestion-position.md) | Accepted | 2026-10-14 |
 
-`DR-0004` establishes repository identity. `DR-0001` constrains how ETHOS may govern that identity
-without assuming runtime ownership. `DR-0002` separates authoring from the release root. `DR-0003`
-requires GitHub and GitLab to remain independent, complete delivery planes.
+Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force,
+with no successor. Rejected: a ruling not to adopt, in force. A record that updates another
+replaces or adds to a marked part of it.

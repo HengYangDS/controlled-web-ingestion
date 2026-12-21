@@ -1,12 +1,16 @@
 ---
-subject: controlled-web-ingestion:ethos-adopter-boundary
+subject: controlled-web-ingestion:decision:ethos-adopter-boundary
 role: decision
 state: canonical
 decision_id: DR-0001
 decision_status: accepted
 date: 2026-10-14
 relations:
-  references: docs/reference/research-contract.md
+  current_owner:
+    - ../../.ethos/profile.toml
+    - ../reference/research-contract.md
+---
+
 ---
 
 # DR-0001: Adopt ETHOS as governance, not runtime ownership
