@@ -522,10 +522,11 @@ def main(argv: list[str] | None = None) -> int:
             error=safe_error(exc),
         )
     write_record(args.output, record)
+    # A candidate's failure is recorded evidence, not a refusal of the benchmark command.
     emit(
         Result(
             command="benchmark",
-            ok=record["status"] != "error",
+            ok=True,
             fields=(
                 ("candidate", record["candidate"]),
                 ("case", record["case"]),

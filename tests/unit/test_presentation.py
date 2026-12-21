@@ -87,6 +87,17 @@ class FrameTests(unittest.TestCase):
         self.assertGreater(len(lines), 2)
         self.assertTrue(lines[1].startswith("  text  "))
 
+    def test_frame_advances_past_a_wide_character_wider_than_the_room_left(self):
+        result = Result("note", True, fields=(("text", "数据"),))
+        lines = render_frame(result, width=9).splitlines()
+        self.assertEqual(lines[1], "  text  数")
+        self.assertEqual(lines[2], "        据")
+        self.assertEqual(len(render_frame(result, width=0).splitlines()), 3)
+
+    def test_frame_leaves_no_trailing_space_on_an_empty_field(self):
+        frame = render_frame(Result("note", True, fields=(("text", ""),)))
+        self.assertEqual(frame.splitlines()[1], "  text")
+
     def test_emit_writes_the_document_off_a_terminal_and_the_frame_on_one(self):
         result = Result("ingest", True, fields=(("route", "static"),))
         piped = io.StringIO()
@@ -126,6 +137,32 @@ class LoggingTests(unittest.TestCase):
             configure_logging()
             logger.info("note")
         self.assertEqual(stream.getvalue(), "info: note\n")
+
+    def test_an_unknown_log_format_falls_back_to_the_stream(self):
+        piped = io.StringIO()
+        with redirect_stderr(piped), mock.patch.dict(os.environ, {"LOG_FORMAT": "xml"}):
+            configure_logging()
+            logger.info("note")
+        self.assertEqual(json.loads(piped.getvalue())["message"], "note")
+        terminal = _Terminal()
+        with redirect_stderr(terminal), mock.patch.dict(os.environ, {"LOG_FORMAT": "xml"}):
+            configure_logging()
+            logger.info("note")
+        self.assertEqual(terminal.getvalue(), "info: note\n")
+
+    def test_configure_logging_adds_one_handler_and_filters_debug_by_default(self):
+        stream = io.StringIO()
+        with redirect_stderr(stream), mock.patch.dict(os.environ, {"LOG_FORMAT": "json"}):
+            configure_logging()
+            configure_logging()
+            logger.debug("hidden")
+            logger.info("shown")
+        self.assertEqual(
+            len([h for h in logger.handlers if isinstance(h, logging.StreamHandler)]), 1
+        )
+        self.assertEqual(
+            [json.loads(line)["message"] for line in stream.getvalue().splitlines()], ["shown"]
+        )
 
     def test_default_level_is_info_and_debug_is_enabled_by_the_caller(self):
         configure_logging()

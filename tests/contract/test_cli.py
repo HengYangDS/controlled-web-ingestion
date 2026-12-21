@@ -109,6 +109,101 @@ class BrowserRouteTests(unittest.TestCase):
         self.assertIs(document["ok"], False)
         self.assertIn("blocked_ip", document["problem"]["evidence"])
 
+    def test_runtime_and_schema_failures_are_rendered_as_refusals(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        from web_ingestion.cli import main
+        from web_ingestion.runtime import RuntimeFailure
+        from web_ingestion.schema import SchemaValidationError
+
+        for error in (
+            RuntimeFailure("docker_image_inspect_failed: daemon not running"),
+            SchemaValidationError("promotion-receipt validation failed"),
+            TimeoutError("timed out"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                printed = io.StringIO()
+                with (
+                    patch("web_ingestion.cli.validate_authorized_workloads", side_effect=error),
+                    redirect_stdout(printed),
+                ):
+                    self.assertEqual(main(["validate-workloads", "--evidence", "/tmp/e.json"]), 1)
+                document = json.loads(printed.getvalue())
+                self.assertEqual(list(document), ["schema_version", "ok", "problem"])
+                self.assertIn(str(error), document["problem"]["evidence"])
+
+    def test_json_flag_writes_the_document_on_a_terminal(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from web_ingestion.cli import main
+
+        class Terminal(io.StringIO):
+            def isatty(self) -> bool:
+                return True
+
+        printed = Terminal()
+        with (
+            patch(
+                "web_ingestion.cli.validate_authorized_workloads", return_value=Path("/tmp/e.json")
+            ),
+            redirect_stdout(printed),
+        ):
+            self.assertEqual(main(["validate-workloads", "--evidence", "/tmp/e.json", "--json"]), 0)
+        self.assertEqual(
+            json.loads(printed.getvalue()),
+            {"schema_version": 1, "ok": True, "evidence": "/tmp/e.json"},
+        )
+
+    def test_frame_quotes_a_next_command_whose_path_holds_a_space(self):
+        import io
+        from contextlib import redirect_stdout
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from web_ingestion.cli import main
+        from web_ingestion.contracts import IngestionOutcome
+
+        class Terminal(io.StringIO):
+            def isatty(self) -> bool:
+                return True
+
+        outcome = IngestionOutcome("request", "static", Path("/tmp/my stage/staging/r.json"), "")
+        printed = Terminal()
+        with (
+            patch("web_ingestion.cli.IngestionController") as controller,
+            patch.dict("os.environ", {"COLUMNS": "200"}),
+            redirect_stdout(printed),
+        ):
+            controller.return_value.ingest.return_value = outcome
+            self.assertEqual(main([*STATIC_ARGS, "--stage-root", "/tmp/my stage"]), 0)
+        self.assertIn(
+            "next           web-ingest promote --stage-root '/tmp/my stage' "
+            "--receipt '/tmp/my stage/staging/r.json' --confirm",
+            printed.getvalue(),
+        )
+
+
+STATIC_ARGS = [
+    "ingest",
+    "--url",
+    "https://example.com/",
+    "--purpose",
+    "fixture",
+    "--mode",
+    "static",
+    "--max-pages",
+    "1",
+    "--timeout-seconds",
+    "30",
+]
+
 
 if __name__ == "__main__":
     unittest.main()

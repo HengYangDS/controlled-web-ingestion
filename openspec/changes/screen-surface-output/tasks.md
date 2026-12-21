@@ -11,8 +11,9 @@
       and a refusal prints a document with `problem`.
 - [x] 1.3 Record the output contract in `docs/reference/cli.md` and one `[Unreleased]` bullet in
       `CHANGELOG.md`. Done when the documentation check and formatter pass.
-- [x] 1.4 Declare `COLUMNS` and `LOG_FORMAT` as runtime inputs in `system/surfaces.toml`. Done
-      when the lane formatter reports no product reference gap.
+- [x] 1.4 Declare `COLUMNS`, `FIRECRAWL_ENDPOINT` and `LOG_FORMAT` as runtime inputs in
+      `system/surfaces.toml`. Done when the lane's admission check reports no product reference
+      gap.
 
 ## 2. Tools
 

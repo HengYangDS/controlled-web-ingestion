@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import shlex
 import sys
 from pathlib import Path
 
@@ -11,7 +12,8 @@ from .contracts import IngestionError, IngestionRequest
 from .controller import IngestionController
 from .policy import PromotionError
 from .presentation import Problem, Result, emit
-from .runtime import stage_with_firecrawl
+from .runtime import RuntimeFailure, stage_with_firecrawl
+from .schema import SchemaValidationError
 from .staging import StageStore
 from .validation import ValidationFailure, validate_authorized_workloads
 
@@ -21,6 +23,19 @@ REFUSAL_IMPACT = {
     "prepare-rag": "No bridge manifest was written.",
     "validate-workloads": "No validation evidence was recorded.",
 }
+
+# Domain failures, schema validation, adapter runtime errors and transport or file-system errors
+# are refusals; anything else still propagates as a defect.
+REFUSAL_ERRORS = (
+    IngestionError,
+    PromotionError,
+    BridgeError,
+    ValidationFailure,
+    RuntimeFailure,
+    SchemaValidationError,
+    OSError,
+    RuntimeError,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -96,9 +111,16 @@ def _execute(args: argparse.Namespace) -> Result:
             command="ingest",
             ok=True,
             fields=(("stage_receipt", str(outcome.stage_receipt)), ("route", outcome.route)),
-            next_command=(
-                f"web-ingest promote --stage-root {args.stage_root} "
-                f"--receipt {outcome.stage_receipt} --confirm"
+            next_command=shlex.join(
+                [
+                    "web-ingest",
+                    "promote",
+                    "--stage-root",
+                    str(args.stage_root),
+                    "--receipt",
+                    str(outcome.stage_receipt),
+                    "--confirm",
+                ]
             ),
         )
     if args.command == "promote":
@@ -132,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(list(sys.argv[1:] if argv is None else argv))
     try:
         result = _execute(args)
-    except (IngestionError, PromotionError, BridgeError, ValidationFailure) as error:
+    except REFUSAL_ERRORS as error:
         result = _refusal(args.command, error)
     emit(result, json_output=args.json)
     return 0 if result.ok else 1

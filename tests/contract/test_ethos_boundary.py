@@ -100,6 +100,7 @@ class EthosAdopterBoundaryTests(unittest.TestCase):
                 "posixpath",
                 "re",
                 "secrets",
+                "shlex",
                 "signal",
                 "socket",
                 "ssl",

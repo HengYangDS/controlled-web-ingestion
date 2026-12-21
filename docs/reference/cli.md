@@ -12,10 +12,10 @@ relations:
 
 ```bash
 web-ingest ingest --url URL --purpose TEXT --mode static|browser|crawl \
-  --max-pages N --timeout-seconds N --stage-root ABSOLUTE_PATH
-web-ingest promote --stage-root ABSOLUTE_PATH --receipt RECEIPT --confirm
-web-ingest prepare-rag --bridge-root ABSOLUTE_PATH --receipt RECEIPT --confirm
-web-ingest validate-workloads --evidence ABSOLUTE_PATH
+  --max-pages N --timeout-seconds N --stage-root ABSOLUTE_PATH [--json]
+web-ingest promote --stage-root ABSOLUTE_PATH --receipt RECEIPT --confirm [--json]
+web-ingest prepare-rag --bridge-root ABSOLUTE_PATH --receipt RECEIPT --confirm [--json]
+web-ingest validate-workloads --evidence ABSOLUTE_PATH [--json]
 ```
 
 Static mode uses the in-memory Trafilatura adapter. Browser and crawl modes preflight before any
@@ -28,9 +28,10 @@ delivers content to a RAG sink. `validate-workloads` runs the reviewed workload 
 
 Every command writes one result through `web_ingestion.presentation`. On a terminal it renders a
 human frame: the command and its state on the first line, then the labelled fields, then the next
-command or the fix. Off a terminal, or when `--json` is passed, it writes one JSON object with
-`schema_version` and `ok` first, then the command's fields, or a `problem` object with `title`,
-`evidence`, `impact` and `fix`. A refusal writes the same result and exits with status 1.
+command or the fix. Off a terminal, or when `--json` follows the subcommand, it writes one JSON
+object with `schema_version` and `ok` first, then the command's fields, or a `problem` object with
+`title`, `evidence`, `impact` and `fix`. A refusal writes the same result and exits with status 1.
 
-Diagnostics go to stderr through the `web_ingestion` logger: a human line on a terminal and one
-JSON object per line otherwise. `LOG_FORMAT=human` or `LOG_FORMAT=json` overrides the stream.
+The CI checks log their diagnostics to stderr through the `web_ingestion` logger: a human line on
+a terminal and one JSON object per line otherwise. `LOG_FORMAT=human` or `LOG_FORMAT=json`
+overrides the stream.

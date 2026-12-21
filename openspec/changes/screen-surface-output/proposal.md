@@ -25,8 +25,8 @@ repository to repair its gaps in its own Change.
 - The benchmark runner and the four CI scripts render their results through the module and log
   their diagnostics through the configured logger. Their JSON documents gain the header and the
   two-space indent.
-- `system/surfaces.toml` declares `COLUMNS` and `LOG_FORMAT` as runtime inputs, because ETHOS
-  admits an environment variable only when a native declaration owns it.
+- `system/surfaces.toml` declares `COLUMNS`, `FIRECRAWL_ENDPOINT` and `LOG_FORMAT` as runtime
+  inputs, because ETHOS admits an environment variable only when a native declaration owns it.
 - Tests, `docs/reference/cli.md` and `CHANGELOG.md` record the output contract.
 
 Not breaking: commands, arguments, evidence schemas and exit-status meaning do not change.

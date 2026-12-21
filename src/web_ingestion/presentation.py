@@ -64,6 +64,7 @@ def _cell_width(text: str) -> int:
 
 def _wrap(text: str, width: int) -> list[str]:
     """Wrap text to the display width, counting East Asian wide characters as two cells."""
+    width = max(width, 1)
     lines: list[str] = []
     current = ""
     for word in text.split():
@@ -82,6 +83,8 @@ def _wrap(text: str, width: int) -> list[str]:
                 if cells > width:
                     break
                 cut = index + 1
+            # A wide character wider than the room still advances, so the loop terminates.
+            cut = max(cut, 1)
             lines.append(word[:cut])
             word = word[cut:]
         current = word
@@ -93,11 +96,11 @@ def _wrap(text: str, width: int) -> list[str]:
 def _row(label: str, value: str, label_width: int, width: int | None) -> list[str]:
     prefix = f"  {label}{' ' * (label_width - _cell_width(label))}  "
     if width is None:
-        return [prefix + value]
+        return [(prefix + value).rstrip()]
     room = max(width - _cell_width(prefix), 1)
     parts = _wrap(value, room)
     indent = " " * _cell_width(prefix)
-    return [prefix + parts[0], *(indent + part for part in parts[1:])]
+    return [line.rstrip() for line in (prefix + parts[0], *(indent + part for part in parts[1:]))]
 
 
 def render_frame(result: Result, *, width: int | None = None) -> str:

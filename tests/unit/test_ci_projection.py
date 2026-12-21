@@ -51,7 +51,8 @@ class CiProjectionTests(unittest.TestCase):
         )
 
     def test_check_names_each_projection_that_differs_from_the_model(self):
-        project.main(["--write"])
+        with redirect_stdout(io.StringIO()):
+            project.main(["--write"])
         (self.root / ".gitlab-ci.yml").write_text("edited by hand\n", encoding="utf-8")
         stderr = io.StringIO()
         stdout = io.StringIO()

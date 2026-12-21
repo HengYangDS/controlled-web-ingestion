@@ -42,9 +42,10 @@ declaration follows with the release that carries the model.
    ETHOS's own CLI does. Rejected because the CI scripts have no `--json` flag and their callers
    read JSON from a pipe.
 3. **Refusals are results.** `web-ingest` catches the domain errors it already raises
-   (`IngestionError`, `PromotionError`, `BridgeError`, `ValidationFailure`) and renders a refusal
-   document or frame with `problem` title, evidence, impact and fix, exiting 1. Unexpected
-   exceptions still propagate.
+   (`IngestionError`, `PromotionError`, `BridgeError`, `ValidationFailure`), the runtime and
+   schema failures (`RuntimeFailure`, `SchemaValidationError`) and operating-system or transport
+   errors (`OSError`, `RuntimeError`), and renders a refusal document or frame with `problem`
+   title, evidence, impact and fix, exiting 1. Other exceptions still propagate.
 4. **Logging is configured once in the presentation module.** One handler on the `web_ingestion`
    logger resolves `sys.stderr` at emit time, so a redirected stream is honoured. It formats
    human on a terminal and one JSON object per line otherwise; `LOG_FORMAT` (`human` or `json`)
@@ -52,8 +53,9 @@ declaration follows with the release that carries the model.
    never logged.
 5. **Runtime inputs are declared in `system/surfaces.toml`.** ETHOS admits an environment
    variable only when a native declaration owns it, and it judges a patch against the previous
-   commit, so `system/surfaces.toml` declaring `COLUMNS` and `LOG_FORMAT` lands in its own commit
-   before the code that reads them.
+   commit, so `system/surfaces.toml` declaring `COLUMNS`, `FIRECRAWL_ENDPOINT` and `LOG_FORMAT`
+   lands in its own commit before the code that reads them; `FIRECRAWL_ENDPOINT` was already read
+   at the base and is declared because the same file's postimage is observed as a whole.
 
 ## Risks / Trade-offs
 
