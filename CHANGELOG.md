@@ -8,6 +8,13 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- The repository runs ETHOS 0.2.0-beta.18, the newest published release and the first whose
+  profile accepts the Screen Surface `[screen]` declaration: `.config/mise/config.toml` pins
+  `github:HengYangDS/ethos` 0.2.0-beta.18 and `mise.lock` carries its three platform rows with
+  `provenance = "github-attestations"`. `.ethos/profile.toml` declares
+  `[screen] modules = ["src/web_ingestion/presentation.py"]`, the one authored module that writes
+  the screen streams. The shipped verification model equals beta.17's, so the generated Forge
+  pipelines are unchanged. No product behavior changes.
 - The unused `cue` tool pin is removed from `.config/mise/config.toml` and its lock entry from
   `.config/mise/mise.lock`; `ethos lane project` compiles `.config/ci/pipeline.cue` with the CUE
   bundled in ETHOS. No product behavior changes.
