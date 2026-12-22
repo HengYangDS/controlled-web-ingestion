@@ -18,7 +18,6 @@ material_paths = [
   "docs/plans/**",
   "docs/decisions/**",
   ".ethos/profile.toml",
-  ".ethos/workspace.toml",
   ".config/mise/config.toml",
   "CHANGELOG.md",
   "tests/contract/**",

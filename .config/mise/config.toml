@@ -6,7 +6,6 @@ minimum_release_age = "24h"
 not_found_system_fallback = false
 idiomatic_version_file_enable_tools = []
 [tools]
-cue = "0.18.1"
 python = "3.14.11"
 uv = "0.14.0"
 "github:gitleaks/gitleaks" = "8.30.1"
