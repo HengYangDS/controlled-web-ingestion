@@ -37,7 +37,7 @@ a separate admission even when its code change appears small.
 
 The resulting proof must be proportional to the proposed change and must keep
 evidence classes distinct. A local unit test cannot substitute for a required
-runtime proof; a runtime receipt cannot substitute for either hosted CI plane;
+runtime proof; a runtime receipt cannot substitute for the hosted CI plane;
 and GitHub Actions cannot authorize a target or a new
 data-retention boundary. All durable
 artifacts remain body-redacted.

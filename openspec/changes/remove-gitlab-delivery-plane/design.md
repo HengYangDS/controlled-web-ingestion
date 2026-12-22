@@ -42,13 +42,15 @@ require two independent hosted planes, and current documentation repeats that mo
    requires a changed ruling to be a new record: DR-0005 restates the kept GitHub plane, DR-0003
    becomes `superseded` with `superseded_by` and its banner, and the sentences in DR-0001 and
    DR-0002 that name GitLab gain `updated_by` and the "(Replaced by DR-0005.)" mark.
-4. **The specification changes by delta.** `Hosted delivery planes remain independent and
-complete`, `Protected publication requires current platform evidence` and `Local carrier
-closure preserves outstanding hosted obligations` are restated for one GitHub plane; `GitLab CI
-runs only on the declared project runner pair` is removed.
+4. **The specifications change by delta.** In `delivery-governance`, `Hosted delivery planes
+remain independent and complete`, `Protected publication requires current platform evidence`
+   and `Local carrier closure preserves outstanding hosted obligations` are restated for one
+   GitHub plane, and `GitLab CI runs only on the declared project runner pair` is removed. In
+   `governance-closeout`, `Closeout records evidence classes independently` and `ETHOS publication
+names existing hosted repositories` name the GitHub endpoint and the GitHub peer.
 5. **Contract tests assert the complete declared plane set.** The CI bootstrap test checks that the
-   parameters, runners, supply checks and projection policy declare GitHub alone; the GitLab
-   pipeline assertions and the `.gitlab-ci.yml` reads are removed.
+   publication peers, parameters, runners, supply checks and projection policy declare GitHub
+   alone; the GitLab pipeline assertions and the `.gitlab-ci.yml` reads are removed.
 
 ## Risks / Trade-offs
 
@@ -61,7 +63,8 @@ runs only on the declared project runner pair` is removed.
 - [A decision record mark or supersession is refused by the docs registry] → `ethos status --json`
   reports docs-registry gaps; the front matter and banners follow the docs registry form.
 - [A current document keeps naming GitLab as a live plane] → a repository-wide search after the
-  edit leaves the word only in historical evidence, chronicles, archived changes and history.
+  edit leaves the word only in historical evidence, chronicles, dated plans, archived changes and
+  history.
 
 ## Migration Plan
 

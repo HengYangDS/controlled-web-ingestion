@@ -137,6 +137,8 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             [projection["provider"] for projection in policy["projection"]], ["github"]
         )
         self.assertEqual([runner["forge"] for runner in runners["runner"]], ["github"])
+        release = tomllib.loads((root / ".ethos" / "release.toml").read_text(encoding="utf-8"))
+        self.assertEqual([peer["id"] for peer in release["publication"]["peers"]], ["github"])
         self.assertFalse((root / ".gitlab-ci.yml").exists())
 
     def test_github_workflow_is_the_verification_model_for_the_github_runner(self):

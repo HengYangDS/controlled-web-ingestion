@@ -22,13 +22,14 @@ fails because the plane no longer exists.
   and updates DR-0001 and DR-0002 in part; the decisions index records the change.
 - The `delivery-governance` specification states one complete hosted plane (GitHub), removes the
   GitLab runner-pair requirement and updates the protected-publication and local-carrier
-  requirements.
+  requirements; the `governance-closeout` specification names the GitHub endpoint and the GitHub
+  publication peer.
 - Current documentation and contract tests describe GitHub alone; `CHANGELOG.md` records the
   removal.
 
 Not breaking: the GitHub Actions workflow is unchanged and compiles the same GitHub job; no product
-behavior, command, schema or stored record changes. Historical evidence, chronicles, archived
-OpenSpec changes and history documents stay as written.
+behavior, command, schema or stored record changes. Historical evidence, chronicles, dated plans,
+archived OpenSpec changes and history documents stay as written.
 
 ## Capabilities
 
@@ -40,6 +41,8 @@ None.
 
 - `delivery-governance`: hosted delivery becomes one complete GitHub plane; the GitLab runner-pair
   requirement is removed.
+- `governance-closeout`: the hosted-verification and publication-topology requirements name the
+  GitHub endpoint and the GitHub peer.
 
 ## Impact
 

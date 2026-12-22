@@ -20,8 +20,9 @@ tools/ci/run_tests.py` passes.
 - [ ] 2.1 Add DR-0005 making GitHub the sole hosted delivery plane; mark DR-0003 superseded and
       DR-0001 and DR-0002 updated in part; update `docs/decisions/README.md`. Done when
       `ethos status --json` reports no docs-registry gap for the decision records.
-- [ ] 2.2 Update `openspec/specs/delivery-governance/spec.md` through this Change's delta. Done
-      when `openspec validate` passes for the Change and the rehearsed archive.
+- [ ] 2.2 Update `openspec/specs/delivery-governance/spec.md` and
+      `openspec/specs/governance-closeout/spec.md` through this Change's deltas. Done when
+      `openspec validate` passes for the Change and the rehearsed archive.
 
 ## 3. Current documentation and checks
 
