@@ -28,11 +28,13 @@ repository paradigm reports writes outside them as `screen-output` or `structure
 
 1. **Pin 0.2.0-beta.18, the newest published release.** It carries the Screen Surface profile model
    and fixes the repository pin to the release the beta.18 candidate verification tested.
-2. **`[screen] modules = ["src/web_ingestion/presentation.py"]`.** A scan of the tracked non-test
-   Python files with the beta.18 screen forms found no `print`, `sys.stdout.write` or
-   `sys.stderr.write` outside the presentation module's stream objects; `tools/ci` and
-   `tools/benchmark` render through `web_ingestion.presentation.emit`. The declaration names the
-   one authored module that writes the screen streams.
+2. **`[screen] modules = ["src/web_ingestion/presentation.py"]`.** With the beta.18 screen forms
+   and the same blanking the paradigm uses, a scan of every tracked non-test Python file found no
+   `print`, `sys.stdout.write` or `sys.stderr.write` match; `presentation.py` writes through a
+   local `target` and `tools/ci` and `tools/benchmark` render through
+   `web_ingestion.presentation.emit`. Under beta.18 `ethos status` and the readiness proof report
+   no `screen-output` or `structured-logging` gap, and the declaration names the one authored
+   module that writes the screen streams.
 3. **Regenerate the lock with `mise lock`.** The lock's diff must update the ETHOS rows and leave
    every other entry's version, checksum and URL unchanged.
 4. **Bind the runtime with the beta.18 console's `ethos hook install --runtime … --reason …`.**
@@ -47,6 +49,9 @@ repository paradigm reports writes outside them as `screen-output` or `structure
   report refuses unknown declared paths; the scan and the proof gates cover the writers.
 - [A lock regeneration moves another tool] → The diff is read entry by entry; a moved entry is
   restored or the lock is redone with `mise lock` naming only the tools in use.
+- [The pin is younger than the 24h release-age setting] → `mise lock github:HengYangDS/ethos`
+  resolved 0.2.0-beta.18 and a clean-HOME `mise install --locked --dry-run` resolves the exact
+  locked pin without an age refusal; the first hosted `mise install --locked` confirms it.
 
 ## Migration Plan
 
