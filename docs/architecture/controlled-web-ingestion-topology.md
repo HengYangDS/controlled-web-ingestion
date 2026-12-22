@@ -141,10 +141,10 @@ No secrets, runtime state, bodies, or generated result files belong here.
 
 `tools/ci/` is the owner of every CI command. `.config/ci/verification.toml` sets the parameters
 of the verification model that ETHOS ships, `.config/ci/pipeline.cue` instantiates it, and
-`ethos lane project` compiles `.github/workflows/verify.yml` and `.gitlab-ci.yml` from them; each
-hosted job installs the locked toolchain with mise and runs the full ETHOS proof, so the pipelines
-stay independent thin projections over those scripts rather than copies of Python, shell,
-security, or documentation logic. `tools/benchmark/` owns the
+`ethos lane project` compiles `.github/workflows/verify.yml` from them; each
+hosted job installs the locked toolchain with mise and runs the full ETHOS proof, so the pipeline
+stays a thin projection over those scripts rather than a copy of Python, shell, security, or
+documentation logic. `tools/benchmark/` owns the
 framework comparison lane. The Firecrawl runtime lifecycle and workload validation belong to the
 product (`web-ingest`), and image acquisition is the native `docker compose pull --policy always`
 of the reviewed digests.
@@ -185,9 +185,9 @@ The retained evidence classes are:
 ## 7. ETHOS Adoption Decision
 
 The repository **should become an ETHOS adopter** after the topology exists.
-It should use a Python base profile and independent GitHub and GitLab hosted
-projections, while retaining all domain policy, route, evidence, and adapter
-semantics as repository-owned truth.
+It should use a Python base profile and the GitHub hosted projection, while
+retaining all domain policy, route, evidence, and adapter semantics as
+repository-owned truth.
 
 ETHOS owns only the governance loop:
 
@@ -203,8 +203,7 @@ The repository owns its domain gates:
   `.config/ci/verification.toml` instantiates;
 - Firecrawl provenance;
 - authorized runtime validation and teardown;
-- GitHub Actions and GitLab hosted observations, both distinct from local
-  proof and from each other.
+- GitHub Actions hosted observations, distinct from local proof.
 
 Adoption must be fail-closed. The present `ethos adopt --dry-run` reports
 `adoption_conflict` paths, so no apply is permitted until a fresh dry-run against
@@ -223,12 +222,12 @@ the repository does not take a runtime dependency on ETHOS.
    checks part of local and hosted proof.
 4. Recast benchmark scripts as tools and preserve only curated body-redacted
    evidence. Keep ignored runtime output outside tracked evidence.
-5. Install owner CI scripts and reduce `.github/workflows/verify.yml` and
-   `.gitlab-ci.yml` to independent projections only.
+5. Install owner CI scripts and reduce `.github/workflows/verify.yml` to a
+   thin projection only.
 6. Write canonical documentation indexes, decisions and references; move dated
    material to evidence or history according to its lifecycle state.
-7. Run ETHOS Python, GitHub, and GitLab projection dry-runs. Reconcile only
-   expected write-plan files; do not overwrite repository-owned contracts.
+7. Run ETHOS Python and GitHub projection dry-runs. Reconcile only expected
+   write-plan files; do not overwrite repository-owned contracts.
 8. Apply adoption only with explicit authorization, an exact HEAD, a reviewed
    rollback list, and a green local proof. Hosted CI remains a separate claim.
 
@@ -249,9 +248,9 @@ The reorganization is accepted only when all are true:
    provenance, private-loopback recovery and zero-resource teardown checks.
 6. `ethos adopt` dry-runs cleanly and the adopted repository's `orient`,
    `status`, `plan`, and `prove` produce repository-scoped evidence.
-7. `main` remains protected on both independent hosted repositories; local,
-   GitHub Actions, and GitLab CI evidence are reported separately; no hosted
-   plane is claimed green before its eligible executor runs the reviewed head.
+7. `main` remains protected on the GitHub repository; local and GitHub Actions
+   evidence are reported separately; the hosted plane is not claimed green
+   before its eligible executor runs the reviewed head.
 
 ## 10. Non-Goals
 

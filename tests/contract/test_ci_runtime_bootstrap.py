@@ -110,95 +110,34 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             ["ethos", "lane", "project", "--check", "--root", "."],
         )
 
-    def test_gitlab_pipeline_is_the_verification_model_for_the_linux_runner(self):
+    def test_github_is_the_sole_declared_delivery_plane(self):
         root = Path(__file__).resolve().parents[2]
         parameters = _verification_parameters(root)
-        runner = parameters["gitlab"]["runners"]["linux"]
-        gitlab = parse_projection((root / ".gitlab-ci.yml").read_text(encoding="utf-8"))
-
-        self.assertEqual(
-            set(gitlab),
-            {"workflow", "stages", "verify:linux:review", "verify:linux:protected"},
+        policy = tomllib.loads(
+            (root / ".config" / "checks" / "ci-projection" / "policy.toml").read_text(
+                encoding="utf-8"
+            )
         )
-        self.assertEqual(gitlab["stages"], ["verify"])
-        self.assertEqual(
-            [rule["if"] for rule in gitlab["workflow"]["rules"]],
-            [
-                '$ETHOS_OFFLINE_CANDIDATE && $CI_COMMIT_REF_PROTECTED == "true" && '
-                '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && '
-                '($CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "web")',
-                "$ETHOS_OFFLINE_CANDIDATE",
-                '$CI_PIPELINE_SOURCE == "merge_request_event"',
-                "$CI_COMMIT_BRANCH =~ /^proposal\\// && $CI_OPEN_MERGE_REQUESTS",
-                '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main" || '
-                "$CI_COMMIT_BRANCH =~ /^proposal\\// || $CI_COMMIT_TAG =~ /^v[^\\/]*$/",
-            ],
-        )
-        expected_variables = {
-            **parameters["gitlab"]["variables"],
-            **runner["variables"],
-            "GIT_DEPTH": "0",
-        }
-        for name, tags in (
-            ("verify:linux:review", runner["review_tags"]),
-            ("verify:linux:protected", runner["protected_tags"]),
-        ):
-            with self.subTest(job=name):
-                job = gitlab[name]
-                self.assertEqual(
-                    set(job),
-                    {
-                        "before_script",
-                        "image",
-                        "rules",
-                        "stage",
-                        "tags",
-                        "timeout",
-                        "interruptible",
-                        "variables",
-                        "script",
-                        "artifacts",
-                    },
-                )
-                self.assertEqual(job["stage"], "verify")
-                self.assertEqual(job["tags"], tags)
-                self.assertEqual(job["timeout"], f"{parameters['timeout_minutes']} minutes")
-                self.assertIs(job["interruptible"], True)
-                self.assertEqual(job["image"], runner["image"])
-                self.assertRegex(job["image"], PINNED_IMAGE)
-                self.assertTrue(
-                    job["image"].startswith(
-                        f"ghcr.io/jdx/mise:{parameters['supply']['mise_version']}-"
-                    )
-                )
-                self.assertEqual(
-                    job["before_script"],
-                    [
-                        "mise install --locked --jobs=1",
-                        *parameters["supply"]["checks"]["gitlab"],
-                        "mkdir -p build/evidence/ci",
-                    ],
-                )
-                self.assertEqual(job["script"], [PROOF_COMMAND])
-                self.assertEqual(job["variables"], expected_variables)
-                self.assertEqual(
-                    job["artifacts"],
-                    {
-                        "when": "always",
-                        "paths": ["build/evidence/ci/verification.json"],
-                        "expire_in": "14 days",
-                    },
-                )
-        self.assertEqual(
-            gitlab["verify:linux:review"]["rules"][0],
-            {"if": "$ETHOS_OFFLINE_CANDIDATE", "when": "never"},
+        runners = tomllib.loads(
+            (root / ".config" / "ci" / "runners.toml").read_text(encoding="utf-8")
         )
         self.assertEqual(
-            gitlab["verify:linux:protected"]["rules"][1]["if"],
-            '$CI_COMMIT_REF_PROTECTED == "true" && '
-            '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main" || '
-            "$CI_COMMIT_TAG =~ /^v[^\\/]*$/)",
+            set(parameters),
+            {
+                "name",
+                "accepted_branch",
+                "release_branch",
+                "timeout_minutes",
+                "supply",
+                "github",
+            },
         )
+        self.assertEqual(set(parameters["supply"]["checks"]), {"github"})
+        self.assertEqual(
+            [projection["provider"] for projection in policy["projection"]], ["github"]
+        )
+        self.assertEqual([runner["forge"] for runner in runners["runner"]], ["github"])
+        self.assertFalse((root / ".gitlab-ci.yml").exists())
 
     def test_github_workflow_is_the_verification_model_for_the_github_runner(self):
         root = Path(__file__).resolve().parents[2]

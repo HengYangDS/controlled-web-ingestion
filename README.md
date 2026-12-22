@@ -25,8 +25,8 @@ for the fleet-wide supply refresh. Its lock resolves for macOS and Linux only si
   account state never enter tracked receipts, evidence or Git history.
 - No default MCP/Agent tool, Hermes/Open WebUI integration, direct RAG sink,
   shared listener or persistent crawler is authorized.
-- GitHub and GitLab are independent, complete repository and CI/CD planes;
-  neither is a snapshot or substitute for the other.
+- GitHub is the repository's sole hosted delivery plane: it carries the
+  repository, GitHub Actions and the protected publication path.
 
 ## Start
 

@@ -9,6 +9,7 @@ relations:
   current_owner:
     - ../../.ethos/profile.toml
     - ../reference/research-contract.md
+  updated_by: DR-0005
 ---
 
 # DR-0001: Adopt ETHOS as governance, not runtime ownership
@@ -43,5 +44,5 @@ files; the Python package has no ETHOS runtime import.
 
 Revisit if ETHOS can no longer execute fail-closed Python plus GitHub and
 GitLab delivery projections, or if adoption asks to overwrite repository-owned
-contracts. A conflict in an adoption dry run is a stop condition, not a reason
+contracts. (Replaced by [DR-0005](dr-0005-github-sole-hosted-delivery.md).) A conflict in an adoption dry run is a stop condition, not a reason
 to force apply.

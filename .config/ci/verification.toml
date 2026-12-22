@@ -1,41 +1,16 @@
 # Parameters of the pipeline model that ETHOS ships (`#Verification`); `ethos lane project`
-# compiles them and `pipeline.cue` into the two Forge pipelines.
+# compiles them and `pipeline.cue` into the GitHub Actions pipeline.
 name = "Verify"
 accepted_branch = "dev"
 release_branch = "main"
 timeout_minutes = 60
 
 [supply]
-# The mise release the hosted jobs install and the GitLab image carries.
+# The mise release the hosted job installs.
 mise_version = "2026.12.14"
 
 [supply.checks]
 github = ["mise run bootstrap"]
-gitlab = ["mise run bootstrap"]
 
 [github]
 runners = ["ubuntu-24.04"]
-
-[gitlab]
-# A job reads and trusts only the repository's own mise declaration, never the configuration
-# of the runner's account or of a directory above the checkout, and answers no prompt.
-[gitlab.variables]
-MISE_CONFIG_DIR = "$CI_PROJECT_DIR/build/runtime/work/mise-config"
-MISE_CEILING_PATHS = "$CI_PROJECT_DIR/.."
-MISE_TRUSTED_CONFIG_PATHS = "$CI_PROJECT_DIR/.config/mise/config.toml"
-MISE_YES = "1"
-
-# The image the mise project publishes for CI jobs, at the declared mise release.
-[gitlab.runners.linux]
-system = "linux"
-review_tags = ["ci-linux-arm64-container"]
-protected_tags = ["ci-linux-arm64-container-protected"]
-image = "ghcr.io/jdx/mise:2026.12.14-debian@sha256:a323a0b3e5dd11d9ac5c7002277136b5f84eed26718e726b51be2c3409cac8e7"
-
-# GitLab Runner's Docker executor checks a job out under umask 0000 unless this flag is on, so
-# every file it writes is group- and world-writable. With the flag the runner gives the checkout
-# to the image's user and writes under the container's own umask; each job clones afresh so a
-# kept work tree cannot carry files an earlier checkout wrote.
-[gitlab.runners.linux.variables]
-FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR = "true"
-GIT_STRATEGY = "clone"

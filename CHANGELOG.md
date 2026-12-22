@@ -8,6 +8,12 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- GitHub is the repository's sole hosted delivery plane: `.ethos/release.toml` declares only the
+  GitHub publication peer, and the GitLab CI projection `.gitlab-ci.yml` with its parameters,
+  runner entry and projection-policy entry is removed after the GitLab project was deleted. A new
+  decision record DR-0005 supersedes DR-0003 and updates DR-0001 and DR-0002 in part; current
+  documentation and contract tests describe GitHub alone. The GitHub Actions workflow is
+  unchanged and no product behavior changes.
 - The repository runs ETHOS 0.2.0-beta.18, the newest published release and the first whose
   profile accepts the Screen Surface `[screen]` declaration: `.config/mise/config.toml` pins
   `github:HengYangDS/ethos` 0.2.0-beta.18 and `mise.lock` carries its three platform rows with

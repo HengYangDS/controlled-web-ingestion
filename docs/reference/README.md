@@ -14,4 +14,4 @@ relations: {}
 - [Research contract](research-contract.md)
 - [Publication boundary](publication.md)
 - [Repository conventions](conventions.md)
-- [Dual hosted-delivery decision](../decisions/dr-0003-dual-hosted-delivery.md)
+- [Hosted delivery decision](../decisions/dr-0005-github-sole-hosted-delivery.md)

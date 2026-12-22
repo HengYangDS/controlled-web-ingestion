@@ -9,6 +9,7 @@ relations:
   current_owner:
     - ../../.ethos/release.toml
     - ../../.config/ci/verification.toml
+  updated_by: DR-0005
 ---
 
 # DR-0002: Separate the published root from the ETHOS authoring train
@@ -33,7 +34,7 @@ renamed the former `accepted/controlled-web-ingestion` and
 The candidate branch is the sole review source. It may advance only through an
 owned, proven Work Lane. On publication, the same reviewed candidate head is
 presented through both independent forges; each platform's `main` advances only
-through its own protected review and hosted CI path.
+through its own protected review and hosted CI path. (Replaced by [DR-0005](dr-0005-github-sole-hosted-delivery.md).)
 
 Since 4 November 2026 `main` also mirrors `dev`: `.ethos/release.toml` declares
 the release mirror `accepted_ff`, so accepted closeout advances both refs to the
@@ -42,7 +43,7 @@ the accepted branch and `main` the release branch, and only their heads coincide
 after each publication. Each platform's `main` still advances only through its
 own review: a pull request on GitHub and a merge request on GitLab, each from
 `dev` to `main`, whose hosted checks pass on the exact head before that
-platform's fast-forward is published.
+platform's fast-forward is published. (Replaced by [DR-0005](dr-0005-github-sole-hosted-delivery.md).)
 
 ## Alternatives Rejected
 
@@ -65,11 +66,11 @@ runtime environment or a standing service.
 - GitHub Actions and GitLab CI both remain required before their respective
   protected `main` publications. A platform or runner outage is recorded as an
   external blocker, never bypassed by direct pushes or a personal ad-hoc CI
-  service.
+  service. (Replaced by [DR-0005](dr-0005-github-sole-hosted-delivery.md).)
 
 ## Evidence and Revisit
 
 Revisit only if either forge's protected-branch model or ETHOS lane semantics
-change. A desire for a shorter branch graph is not sufficient reason to merge
+change. (Replaced by [DR-0005](dr-0005-github-sole-hosted-delivery.md).) A desire for a shorter branch graph is not sufficient reason to merge
 release and accepted roles again. ETHOS's release mirror is the lane-semantics
 change behind the 4 November 2026 revision; it keeps the two roles separate.

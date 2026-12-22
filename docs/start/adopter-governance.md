@@ -16,10 +16,10 @@ ethos plan --root <repository-root>
 ethos prove --root <repository-root>
 ```
 
-Before apply, run the Python, GitHub, and GitLab projection dry-runs against
-the exact branch HEAD. Review every proposed path. Apply only a conflict-free,
-head-bound plan with a rollback list. ETHOS proof is local governance evidence;
-GitHub Actions and GitLab CI remain independent hosted observations.
+Before apply, run the Python and GitHub projection dry-runs against the exact
+branch HEAD. Review every proposed path. Apply only a conflict-free, head-bound
+plan with a rollback list. ETHOS proof is local governance evidence; GitHub
+Actions remains the hosted observation.
 
 ## Delivery train
 
@@ -34,8 +34,8 @@ dev
 
 An owned `work/` lane is created from the clean candidate train, proven there,
 then integrated into the candidate train. The candidate is the reviewed source
-for both the GitHub pull request and the GitLab merge request; publication
-advances only through each platform's protected `main` path. This is a delivery
+for the GitHub pull request; publication advances only through GitHub's
+protected `main` path. This is a delivery
 distinction, not a long-lived development environment and does not authorize a
 new runtime surface.
 

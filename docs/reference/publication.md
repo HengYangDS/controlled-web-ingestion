@@ -13,8 +13,7 @@ documentation and curated evidence. It excludes raw responses, credentials,
 mutable logs, virtual environments, caches, container state and private runtime
 configuration.
 
-GitHub and GitLab are independent complete repository and CI/CD planes. Each
-must contain the same reviewed candidate head before publication and must record
-its own protected-main review and hosted verification result. Neither platform
-is a snapshot, mirror, or substitute for the other; see
-`docs/decisions/dr-0003-dual-hosted-delivery.md`.
+GitHub is the repository's sole complete hosted repository and CI/CD plane. It
+must contain the reviewed candidate head before publication and must record its
+own protected-main review and hosted verification result; see
+`docs/decisions/dr-0005-github-sole-hosted-delivery.md`.

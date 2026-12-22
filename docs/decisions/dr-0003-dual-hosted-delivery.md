@@ -3,22 +3,29 @@ subject: controlled-web-ingestion:decision:dual-hosted-delivery
 role: decision
 state: canonical
 decision_id: DR-0003
-decision_status: accepted
+decision_status: superseded
 date: 2026-10-14
 relations:
   current_owner:
     - ../../.ethos/release.toml
     - ../../.config/ci/verification.toml
+  superseded_by: DR-0005
 ---
 
 # DR-0003: Operate GitHub and GitLab as independent delivery planes
 
+> Superseded by [DR-0005](dr-0005-github-sole-hosted-delivery.md) on 2026-12-23. This record no longer governs.
+
 ## Context
+
+> Superseded by [DR-0005](dr-0005-github-sole-hosted-delivery.md) on 2026-12-23. This record no longer governs.
 
 Controlled Web Ingestion is published through two forges, GitHub and GitLab,
 and each forge has its own review, branch protection and hosted CI.
 
 ## Decision
+
+> Superseded by [DR-0005](dr-0005-github-sole-hosted-delivery.md) on 2026-12-23. This record no longer governs.
 
 GitHub and GitLab are each complete, first-class repositories for Controlled
 Web Ingestion. Each carries source, policy, schemas, documentation, evidence,
@@ -54,6 +61,8 @@ records the request as merged. Neither platform's result publishes the other's
 
 ## Alternatives Rejected
 
+> Superseded by [DR-0005](dr-0005-github-sole-hosted-delivery.md) on 2026-12-23. This record no longer governs.
+
 - **GitHub as snapshot/mirror:** rejected because it hides CI/CD and protection
   drift behind a shallow copy.
 - **One forge as the sole CI authority:** rejected because it leaves the other
@@ -63,6 +72,8 @@ records the request as merged. Neither platform's result publishes the other's
   own review and protected-branch controls.
 
 ## Consequences and Boundary
+
+> Superseded by [DR-0005](dr-0005-github-sole-hosted-delivery.md) on 2026-12-23. This record no longer governs.
 
 - `.github/workflows/verify.yml` and `.gitlab-ci.yml` are thin, independent
   host projections over the same owner scripts under `tools/ci/`, generated
@@ -85,6 +96,8 @@ records the request as merged. Neither platform's result publishes the other's
   a personal runner and is not eligible.
 
 ## Evidence and Revisit
+
+> Superseded by [DR-0005](dr-0005-github-sole-hosted-delivery.md) on 2026-12-23. This record no longer governs.
 
 Revisit only when one platform's branch-protection model, hosted runner
 contract, repository ownership, or security boundary changes. A convenience

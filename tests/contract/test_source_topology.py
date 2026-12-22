@@ -55,10 +55,6 @@ class SourceTopologyTests(unittest.TestCase):
             "mise exec --locked -- ethos prove --host --execute --full --json > "
             "build/evidence/ci/verification.json"
         ]
-        gitlab = parse_projection((root / ".gitlab-ci.yml").read_text(encoding="utf-8"))
-        for job in ("verify:linux:review", "verify:linux:protected"):
-            with self.subTest(provider="gitlab", job=job):
-                self.assertEqual(gitlab[job]["script"], proof)
         workflow = parse_projection(
             (root / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
         )
