@@ -10,9 +10,7 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 - The unused `cue` tool pin is removed from `.config/mise/config.toml` and its lock entry from
   `.config/mise/mise.lock`; `ethos lane project` compiles `.config/ci/pipeline.cue` with the CUE
-  bundled in ETHOS. `.ethos/profile.toml` drops `.ethos/workspace.toml` from
-  `openspec.material_paths`, because the repository needs no workspace binding. No product
-  behavior changes.
+  bundled in ETHOS. No product behavior changes.
 - The repository runs ETHOS 0.2.0-beta.17, the newest published release: `.config/mise/config.toml`
   pins `github:HengYangDS/ethos` 0.2.0-beta.17 and `mise.lock` carries its three platform rows with
   `provenance = "github-attestations"`. `ethos lane project` regenerated `.github/workflows/verify.yml`
