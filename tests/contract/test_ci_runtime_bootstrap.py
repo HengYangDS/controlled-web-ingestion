@@ -276,7 +276,10 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
                 PROOF_COMMAND,
             ],
         )
-        self.assertEqual(steps[-1]["if"], "always()")
+        self.assertEqual(
+            steps[-1]["if"],
+            "${{ !cancelled() && hashFiles('build/evidence/ci/verification.json') != '' }}",
+        )
         self.assertEqual(
             steps[-1]["with"],
             {
