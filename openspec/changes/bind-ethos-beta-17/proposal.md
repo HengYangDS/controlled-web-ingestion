@@ -7,8 +7,8 @@ upload step as `if: always()`. ETHOS changed that common model after beta.14: 0.
 renders `if: ${{ !cancelled() && hashFiles('build/evidence/ci/verification.json') != '' }}`.
 Under 0.2.0-beta.17 and the 0.2.0-beta.18 candidate the repository's own projection gate
 (`ethos lane project --check`) reports `generated_projection_drift:.github/workflows/verify.yml`,
-so the repository blocks the beta.18 release tag under DR-0029, while under the pinned beta.14 it
-passes.
+so the repository blocks ETHOS's beta.18 release tag under ETHOS's DR-0029, while under the
+pinned beta.14 it passes.
 
 ## What Changes
 

@@ -16,7 +16,8 @@ selected runtime, so the beta.17 console is the one that binds it.
 
 - Run the repository's gates and lifecycle commands on 0.2.0-beta.17 and keep the
   `ethos lane project --check` gate passing under it and under the 0.2.0-beta.18 candidate.
-- Keep every other lock entry as it is.
+- Keep every other tool's locked version, checksum and URL; mise may add metadata such as
+  `checksum_source`.
 - Keep the 0.2.0-beta.14 runtime as the rollback until the landing is accepted.
 
 **Non-Goals:**
@@ -28,11 +29,14 @@ selected runtime, so the beta.17 console is the one that binds it.
 ## Decisions
 
 1. **Pin 0.2.0-beta.17, the newest published release.** The GitHub release list on 22 December
-   2026 shows 0.2.0-beta.17 as the newest tag; the beta.18 tag is held by the release lead under
-   DR-0029. Alternative: wait for beta.18. Rejected because the drift repair is independent of the
-   next tag and beta.17 already carries the changed model.
+   2026 shows 0.2.0-beta.17 as the newest tag; ETHOS's beta.18 release tag is held under ETHOS's
+   DR-0029 until this repository's `dev` carries the repair. Alternative: wait for beta.18.
+   Rejected because the drift repair is independent of the next tag and beta.17 already carries
+   the changed model.
 2. **Regenerate the lock only for ETHOS.** `mise lock` re-resolves every tool; the Change accepts
-   its result only where every other entry keeps its version and checksum.
+   its result only where every other entry keeps its version, checksum and URL. The only other
+   delta is `checksum_source = "mise-versions"` added to `cue`'s macos-arm64 row, whose version
+   and digest are unchanged.
 3. **Bind the runtime with the beta.17 console's `ethos hook install`.** The selection follows the
    accepted branch's exact pin; the beta.14 runtime stays in `ROLLBACK`. Alternative: leave the
    runtime at beta.14 and render the projection with a one-off beta.17 invocation. Rejected because

@@ -5,7 +5,8 @@
 - [x] 1.1 Pin `github:HengYangDS/ethos` at `0.2.0-beta.17` in `.config/mise/config.toml` and
       regenerate `.config/mise/mise.lock`. Done when the lock names beta.17 with the three
       platform rows and `provenance = "github-attestations"`, and every other lock entry keeps its
-      version and checksum.
+      version and checksum (mise also added `checksum_source = "mise-versions"` to `cue`'s
+      macos-arm64 row; its version and digest are unchanged).
 - [x] 1.2 Bind the repository-family runtime to 0.2.0-beta.17 with the beta.17 console's
       `ethos hook install`, keeping 0.2.0-beta.14 as the rollback. Done when
       `.git/ethos/runtime/CURRENT` names the beta.17 runtime, `ROLLBACK` names the beta.14
