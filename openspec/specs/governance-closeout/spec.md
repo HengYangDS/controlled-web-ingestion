@@ -23,9 +23,9 @@ an explicit external block when current hosted verification cannot run.
 
 #### Scenario: hosted verification is unavailable
 
-- **WHEN** the configured GitLab endpoint or eligible runner cannot be observed
+- **WHEN** the configured GitHub endpoint or eligible runner cannot be observed
 - **THEN** the closeout records a blocked hosted-publication state and does not
-  treat historical pipeline or runner evidence as current capacity
+  treat historical workflow or runner evidence as current capacity
 
 ### Requirement: New admission remains explicit
 
@@ -141,8 +141,7 @@ with its repository-owned local verification and installation commands.
 #### Scenario: ETHOS reads the publication topology
 
 - **WHEN** ETHOS compiles the publication declaration
-- **THEN** GitLab `origin` is the organization collaboration peer
-- **AND** GitHub `github` is the public distribution peer
+- **THEN** GitHub `github` is the public distribution peer
 - **AND** the topology reports no declaration gap
 
 ### Requirement: The ETHOS binding holds only runtime-defined files
