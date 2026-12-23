@@ -8,6 +8,9 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- The supply takes the newest stable releases older than 24 hours: `uv.lock` moves crawlee 1.11.9,
+  hyperframe 6.2.1, pygments 2.21.1, soupsieve 4.1.6 and trimesh 5.2.6, and the GitHub Actions job
+  installs mise 2026.12.15. No product behavior changes.
 - The repository runs ETHOS 0.2.0, the stable release published on 2026-12-23:
   `.config/mise/config.toml` pins `github:HengYangDS/ethos` 0.2.0 and `mise.lock` carries its three
   platform rows with `provenance = "github-attestations"`. The shipped verification model equals
