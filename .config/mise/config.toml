@@ -11,7 +11,7 @@ uv = "0.14.0"
 "github:gitleaks/gitleaks" = "8.30.1"
 
 # ETHOS governs this repository through .ethos/; this row declares the release it runs.
-"github:HengYangDS/ethos" = "0.2.0-beta.18"
+"github:HengYangDS/ethos" = "0.2.0"
 
 [tasks.bootstrap]
 description = "Install the locked tools and synchronize the locked Python environment"

@@ -8,6 +8,10 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- The repository runs ETHOS 0.2.0, the stable release published on 2026-12-23:
+  `.config/mise/config.toml` pins `github:HengYangDS/ethos` 0.2.0 and `mise.lock` carries its three
+  platform rows with `provenance = "github-attestations"`. The shipped verification model equals
+  0.2.0-beta.18's, so `.github/workflows/verify.yml` is unchanged. No product behavior changes.
 - GitHub is the repository's sole hosted delivery plane: `.ethos/release.toml` declares only the
   GitHub publication peer, and the GitLab CI projection `.gitlab-ci.yml` with its parameters,
   runner entry and projection-policy entry is removed after the GitLab project was deleted. A new
