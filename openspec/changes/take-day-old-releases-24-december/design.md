@@ -4,18 +4,19 @@
 
 See [proposal.md](proposal.md). `pyproject.toml` sets `exclude-newer = "24 hours"`, so the resolver
 itself applies the age rule to Python packages. `mise_version` is a parameter of the verification
-model that ETHOS ships; the workflow is generated from it. `mise outdated --bump` reports nothing
-else to take except Python 3.15.
+model that ETHOS ships; the workflow is generated from it. `mise outdated --bump` reports no other
+Mise tool to take except Python 3.15; it does not read container images.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Take every release past the 24-hour age, and only those.
+- Take every release of a locked Python package, a Mise tool or hosted mise past the 24-hour age, and
+  only those.
 
 **Non-Goals:**
 
-- Moving Python to 3.15, the ETHOS pin or the package version.
+- Moving Python to 3.15, the ETHOS pin, the package version or a container image.
 
 ## Decisions
 
@@ -25,8 +26,8 @@ else to take except Python 3.15.
 
 ## Risks / Trade-offs
 
-- [A new package release breaks the tests or the comparison adapters] → `mise run check` and the
-  full proof run on the locked set; a failing package is held back at its earlier version.
+- [A new package release breaks the tests or the comparison adapters] → the repository's checks
+  and the full proof run on the locked set; a failing package is held back at its earlier version.
 - [The hosted job fails with the newer mise] → the pull request's hosted check runs it before `dev`
   moves.
 

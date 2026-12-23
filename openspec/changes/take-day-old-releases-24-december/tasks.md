@@ -12,4 +12,4 @@
 
 - [ ] 2.1 Record the move in `CHANGELOG.md` under `[Unreleased]`. Done when the documentation check
       passes.
-- [ ] 2.2 Run `mise run check` on the lane head. Done when it exits 0.
+- [ ] 2.2 Run each command of the `check` task on the lane head. Done when every one exits 0.
