@@ -5,7 +5,7 @@ name: web-ingestion-firecrawl-bench
 # objects.
 services:
   redis:
-    image: docker.io/library/redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
+    image: docker.io/library/redis@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     pull_policy: never
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     networks: [backend]
@@ -17,7 +17,7 @@ services:
     mem_limit: 512m
 
   rabbitmq:
-    image: docker.io/library/rabbitmq@sha256:21577d148f4f7563a87d761862fa353f59348a094833ca8b1b1a46a8102dffce
+    image: docker.io/library/rabbitmq@sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151
     pull_policy: never
     networks: [backend]
     healthcheck:

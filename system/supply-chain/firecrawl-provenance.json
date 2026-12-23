@@ -28,17 +28,17 @@
       "verification": "official GHCR platform manifest"
     },
     "redis": {
-      "reference": "docker.io/library/redis:8.10.3-alpine",
-      "manifest_digest": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
-      "local_image_id": "sha256:3e56fb2dd578827a6a711af0459ce130c8d4ea9ab640f752ffa542ec57e8d89d",
-      "verified_at": "2026-10-31T16:14:22+08:00",
+      "reference": "docker.io/library/redis:8.12.2-alpine",
+      "manifest_digest": "sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2",
+      "local_image_id": "sha256:31809a2a9162194b8e5874aef3551d0275fd9808669bed2106e3c1bccaf1ea92",
+      "verified_at": "2026-12-24T01:46:53+08:00",
       "verification": "Docker Official Image index digest; the engine resolved linux/arm64/v8"
     },
     "rabbitmq": {
-      "reference": "docker.io/library/rabbitmq:4.4.0-alpine",
-      "manifest_digest": "sha256:21577d148f4f7563a87d761862fa353f59348a094833ca8b1b1a46a8102dffce",
-      "local_image_id": "sha256:cc9d78f17950b82272be0ea054b3479d5a27766bf2ee30922cb9865b967c9964",
-      "verified_at": "2026-11-02T23:09:02+08:00",
+      "reference": "docker.io/library/rabbitmq:4.4.2-alpine",
+      "manifest_digest": "sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151",
+      "local_image_id": "sha256:682091a7df431c72d41a2c339ca7c11c83718b3bf46dfea799e473e1e4276f5f",
+      "verified_at": "2026-12-24T01:46:53+08:00",
       "verification": "Docker Official Image index digest; the engine resolved linux/arm64/v8"
     }
   },

@@ -8,6 +8,8 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- The disposable Firecrawl topology runs Redis 8.12.2, a security release, and RabbitMQ 4.4.2, each pinned
+  by its index digest; the runtime acceptance passed on them. No command, workload or limit changes.
 - The supply takes the newest stable releases older than 24 hours: `uv.lock` moves crawlee 1.11.9,
   hyperframe 6.2.1, pygments 2.21.1, soupsieve 4.1.6 and trimesh 5.2.6, and the GitHub Actions job
   installs mise 2026.12.15. No product behavior changes.
