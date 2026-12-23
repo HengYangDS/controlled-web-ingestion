@@ -2,14 +2,14 @@
 
 ## 1. Supply
 
-- [ ] 1.1 Upgrade `uv.lock` with `uv lock --upgrade`. Done when only the five packages that the
+- [x] 1.1 Upgrade `uv.lock` with `uv lock --upgrade`. Done when only the five packages that the
       proposal names have moved.
-- [ ] 1.2 Move `mise_version` to 2026.12.15 in `.config/ci/verification.toml` and regenerate the
+- [x] 1.2 Move `mise_version` to 2026.12.15 in `.config/ci/verification.toml` and regenerate the
       workflow. Done when `ethos lane project --check` passes and the workflow's diff is that
       version alone.
 
 ## 2. Records and checks
 
-- [ ] 2.1 Record the move in `CHANGELOG.md` under `[Unreleased]`. Done when the documentation check
+- [x] 2.1 Record the move in `CHANGELOG.md` under `[Unreleased]`. Done when the documentation check
       passes.
-- [ ] 2.2 Run each command of the `check` task on the lane head. Done when every one exits 0.
+- [x] 2.2 Run each command of the `check` task on the lane head. Done when every one exits 0.
