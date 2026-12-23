@@ -2,10 +2,12 @@
 
 ## Why
 
-The disposable Firecrawl topology pins Redis 8.10.3 and RabbitMQ 4.4.0. Redis 8.12.2 and 8.10.5, both
-published on 2026-12-08 as security releases, fix commands that kept running as the `default` user after
-their client's user was deleted. RabbitMQ 4.4.2 was published on 2026-12-14. On 2026-12-24 the owner
-authorized moving both images and starting the topology once on this host to accept them.
+The disposable Firecrawl topology pins Redis 8.10.3 and RabbitMQ 4.4.0. Redis 8.12.2 and 8.10.5 are
+security releases of 2026-12-08. Both fix commands that kept running as the `default` user after their
+client's user was deleted or its authentication was revoked; 8.12.2 also fixes a Lua debugger flaw, a
+configuration injection in Sentinel and a crash in Vector Sets. RabbitMQ 4.4.2 was published on
+2026-12-14. On 2026-12-24 the owner authorized moving both images and accepting them on this host with
+one run of `web-ingest validate-workloads`, which starts and removes the topology three times.
 
 ## What Changes
 
