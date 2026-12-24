@@ -8,6 +8,8 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- The supply takes the newest stable releases older than 24 hours: `uv.lock` moves `openai` 3.76.1. No
+  product behavior changes.
 - The disposable Firecrawl topology runs Redis 8.12.2, a security release, and RabbitMQ 4.4.2, each pinned
   by its index digest; the runtime acceptance passed on them. No command, workload or limit changes.
 - The supply takes the newest stable releases older than 24 hours: `uv.lock` moves crawlee 1.11.9,
