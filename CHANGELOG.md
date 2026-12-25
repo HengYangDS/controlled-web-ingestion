@@ -8,6 +8,9 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- `requires-python` now reads `>=3.14,<3.15`, the owner's bound of 2026-12-25. The 3.14 floor
+  stays; `uv.lock` re-resolves without the Python 3.15 wheels, and `AGENTS.md` states the bound.
+  No package version or product behavior changes.
 - The supply takes the newest stable releases older than 24 hours: `uv.lock` moves chardet 7.8.0,
   httpcore2 2.18.2, httpx2 2.18.2 and regex 2026.12.23, and the GitHub Actions job installs mise
   2026.12.16. No product behavior changes.
