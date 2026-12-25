@@ -1,7 +1,7 @@
 schema: spec-driven
 context: |
-  Controlled Web Ingestion is a policy-bound, body-redacted public-web ingress
-  capability. OpenSpec carries bounded delivery changes; repository-owned
+  Web Ingest Gate is the admission gate and redacted-evidence contract for
+  web ingestion; acquisition and extraction belong to replaceable adapters. OpenSpec carries bounded delivery changes; repository-owned
   policy, schemas, evidence, and runtime controls remain authoritative.
 rules:
   proposal:

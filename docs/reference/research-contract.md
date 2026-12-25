@@ -1,5 +1,5 @@
 ---
-subject: research:knowledge-systems:controlled-web-ingestion
+subject: research:knowledge-systems:web-ingest-gate
 role: reference
 state: canonical
 relations: {}
@@ -9,7 +9,7 @@ relations: {}
 
 ## Primary object
 
-Controlled Web Ingestion belongs to Research's **Knowledge Systems** domain. It
+Web Ingest Gate belongs to Research's **Knowledge Systems** domain. It
 is a controlled admission capability for bounded acquisition from approved
 public-web targets—not a standing scraper or general content-delivery service.
 

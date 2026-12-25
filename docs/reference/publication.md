@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:publication-boundary
+subject: web-ingest-gate:publication-boundary
 role: reference
 state: canonical
 relations: {}

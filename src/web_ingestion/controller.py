@@ -1,4 +1,4 @@
-"""Request lifecycle and adapter routing for Controlled Web Ingestion."""
+"""Request lifecycle and adapter routing for Web Ingest Gate."""
 
 from __future__ import annotations
 

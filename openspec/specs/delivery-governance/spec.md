@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Delivery governance keeps Controlled Web Ingestion publication reproducible,
+Delivery governance keeps Web Ingest Gate publication reproducible,
 evidence-bound, and independent of any unreviewed local execution path.
 
 ## Requirements

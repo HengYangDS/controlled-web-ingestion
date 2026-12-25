@@ -1,5 +1,5 @@
 ---
-subject: web-ingestion:topology
+subject: web-ingest-gate:topology
 role: reference
 state: canonical
 relations:
@@ -7,7 +7,7 @@ relations:
   implemented_by: docs/plans/2026-07-14-controlled-web-ingestion-topology-implementation.md
 ---
 
-# Controlled Web Ingestion: Repository Topology and ETHOS Adoption Design
+# Web Ingest Gate: Repository Topology and ETHOS Adoption Design
 
 ## Status
 
@@ -18,8 +18,10 @@ or Open WebUI integration.
 
 ## 1. Root Position
 
-The repository is **Controlled Web Ingestion**: a policy-bound, evidence-driven
-ingress capability for explicitly authorized web sources.
+The repository is **Web Ingest Gate**: the admission gate and redacted-evidence
+contract for web ingestion (DR-0006). Acquisition and extraction belong to
+replaceable adapters. The file path keeps its earlier name because historical
+records link it.
 
 It receives a declared ingestion intent, proves that the target and requested
 route are admissible, performs bounded acquisition through a replaceable

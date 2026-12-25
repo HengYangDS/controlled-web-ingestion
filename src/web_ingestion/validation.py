@@ -28,7 +28,7 @@ from .staging import StageStore
 
 ALLOWLIST = ROOT / "system" / "policies" / "authorized-workloads.json"
 ALLOWLIST_SCHEMA = "web-ingestion-authorized-workloads-v1"
-EVIDENCE_SCHEMA = "controlled-web-ingestion-runtime-validation-v2"
+EVIDENCE_SCHEMA = "web-ingest-gate-runtime-validation-v2"
 WORKLOAD_IDS = frozenset({"static-example-domain", "browser-quotes-js", "crawl-quotes"})
 FORBIDDEN = frozenset({"body", "content", "html", "markdown", "raw_response"})
 RECEIPT_FIELDS = (

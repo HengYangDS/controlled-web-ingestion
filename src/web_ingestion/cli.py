@@ -1,4 +1,4 @@
-"""The single explicit command-line entry point for Controlled Web Ingestion."""
+"""The single explicit command-line entry point for Web Ingest Gate."""
 
 from __future__ import annotations
 

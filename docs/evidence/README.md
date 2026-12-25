@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:evidence
+subject: web-ingest-gate:evidence
 role: index
 state: canonical
 relations: {}

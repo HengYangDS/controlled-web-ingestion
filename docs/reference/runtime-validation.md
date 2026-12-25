@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:runtime-validation
+subject: web-ingest-gate:runtime-validation
 role: reference
 state: canonical
 relations: {}

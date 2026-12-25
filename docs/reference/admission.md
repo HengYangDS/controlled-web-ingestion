@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:admission
+subject: web-ingest-gate:admission
 role: reference
 state: canonical
 relations:

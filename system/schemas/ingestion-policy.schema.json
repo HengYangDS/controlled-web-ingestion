@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Controlled Web Ingestion policy declaration",
+  "title": "Web Ingest Gate policy declaration",
   "type": "object",
   "required": ["schema_version", "scope", "network", "robots", "content", "data_flow", "adapters"],
   "properties": {

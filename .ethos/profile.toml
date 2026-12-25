@@ -3,7 +3,7 @@
 # This minimal profile makes the repository a recognized ETHOS adopter, so `ethos
 # prove` uses the adopter proof floor instead of the product-core floor. Extend it
 # for your stack; see docs/governance/repository-profile-contract.md.
-profile_id = "controlled-web-ingestion"
+profile_id = "web-ingest-gate"
 record_roots = [
   "evidence/",
 ]
@@ -33,22 +33,22 @@ modules = ["src/web_ingestion/presentation.py"]
 # Native gates remain repository-owned; ETHOS only compiles and records them.
 [proof]
 code_correctness_gates = [
-  "controlled-web-ingestion-tests",
-  "controlled-web-ingestion-static",
-  "controlled-web-ingestion-schemas",
-  "controlled-web-ingestion-docs",
-  "controlled-web-ingestion-security",
-  "controlled-web-ingestion-behavior",
-  "controlled-web-ingestion-code-analysis",
-  "controlled-web-ingestion-ci-projection",
+  "web-ingest-gate-tests",
+  "web-ingest-gate-static",
+  "web-ingest-gate-schemas",
+  "web-ingest-gate-docs",
+  "web-ingest-gate-security",
+  "web-ingest-gate-behavior",
+  "web-ingest-gate-code-analysis",
+  "web-ingest-gate-ci-projection",
 ]
 
 [proof.code_correctness_map]
-behavior = "controlled-web-ingestion-behavior"
-static-analysis = "controlled-web-ingestion-code-analysis"
+behavior = "web-ingest-gate-behavior"
+static-analysis = "web-ingest-gate-code-analysis"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-tests"
+id = "web-ingest-gate-tests"
 kind = "test"
 command = ["uv", "run", "--locked", "--offline", "python", "tools/ci/run_tests.py"]
 dimensions = ["test", "unit", "contract", "integration"]
@@ -59,7 +59,7 @@ tool_adapter = "repository-native"
 network_policy = "offline"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-static"
+id = "web-ingest-gate-static"
 kind = "lint"
 command = ["uv", "run", "--locked", "--offline", "python", "tools/ci/check_source_topology.py"]
 dimensions = ["architecture", "import-discipline"]
@@ -70,7 +70,7 @@ tool_adapter = "repository-native"
 network_policy = "offline"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-schemas"
+id = "web-ingest-gate-schemas"
 kind = "schema"
 command = ["uv", "run", "--locked", "--offline", "python", "tools/ci/validate_schemas.py"]
 dimensions = ["schema", "redaction"]
@@ -81,7 +81,7 @@ tool_adapter = "repository-native"
 network_policy = "offline"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-docs"
+id = "web-ingest-gate-docs"
 kind = "documentation"
 command = ["uv", "run", "--locked", "--offline", "python", "tools/ci/check_documentation.py"]
 dimensions = ["documentation", "topology"]
@@ -92,7 +92,7 @@ tool_adapter = "repository-native"
 network_policy = "offline"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-security"
+id = "web-ingest-gate-security"
 kind = "security"
 command = ["gitleaks", "git", "--no-banner", "--redact=100", "--exit-code", "1", "."]
 dimensions = ["security", "secrets"]
@@ -103,7 +103,7 @@ tool_adapter = "repository-native"
 network_policy = "offline"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-behavior"
+id = "web-ingest-gate-behavior"
 kind = "test"
 providers = ["provider.code-behavior"]
 dimensions = ["behavior"]
@@ -112,7 +112,7 @@ trust_bearing = true
 network_policy = "offline"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-code-analysis"
+id = "web-ingest-gate-code-analysis"
 kind = "lint"
 providers = ["provider.code-static"]
 dimensions = ["static-analysis"]
@@ -121,7 +121,7 @@ trust_bearing = true
 network_policy = "offline"
 
 [[proof.gates]]
-id = "controlled-web-ingestion-ci-projection"
+id = "web-ingest-gate-ci-projection"
 kind = "lint"
 command = ["ethos", "lane", "project", "--check", "--root", "."]
 dimensions = ["format"]

@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:documentation
+subject: web-ingest-gate:documentation
 role: index
 state: canonical
 relations: {}

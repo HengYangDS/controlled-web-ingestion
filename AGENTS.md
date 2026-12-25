@@ -1,7 +1,8 @@
-# Controlled Web Ingestion Instructions
+# Web Ingest Gate Instructions
 
-This repository is a portable, body-redacted implementation of Controlled Web
-Ingestion. It is not a standing scraping service.
+This repository is Web Ingest Gate: the admission gate and redacted-evidence
+contract for web ingestion, implemented as portable, body-redacted code. It is
+not a standing scraping service.
 
 Use the installed ETHOS product. Run `ethos status --json` in the target
 worktree and follow its current result; the version-matched guidance it reports

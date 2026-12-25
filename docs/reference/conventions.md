@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:repository-conventions
+subject: web-ingest-gate:repository-conventions
 role: reference
 state: canonical
 relations:

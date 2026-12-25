@@ -1,7 +1,7 @@
 [project]
-name = "controlled-web-ingestion"
+name = "web-ingest-gate"
 dynamic = ["version"]
-description = "Policy-bound, evidence-driven controlled web ingestion"
+description = "Admission gate and redacted-evidence contract for web ingestion"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.14,<3.15"

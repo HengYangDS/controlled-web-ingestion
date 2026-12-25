@@ -1,4 +1,4 @@
-"""Stable runtime contracts for Controlled Web Ingestion."""
+"""Stable runtime contracts for Web Ingest Gate."""
 
 from __future__ import annotations
 

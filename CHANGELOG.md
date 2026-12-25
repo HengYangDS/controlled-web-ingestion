@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Controlled Web Ingestion are recorded here. The format follows
+All notable changes to Web Ingest Gate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
@@ -13,6 +13,13 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
   design rule on derived measures and protected outcomes. `uv.lock` moves crawl4ai to 0.9.7,
   rpds-py to v2026.12.2 and tokenizers to v1.0.1. No requirement of a specification changes
   (`skip_specs`).
+- The repository is renamed from Controlled Web Ingestion to **Web Ingest Gate** (`web-ingest-gate`) and
+  states its narrower position in DR-0006: it is the admission gate and redacted-evidence contract for
+  web ingestion, and acquisition and extraction belong to replaceable adapters. The canonical name moves
+  in `pyproject.toml`, `uv.lock`, `.ethos/profile.toml` (`profile_id` and gate ids), documentation
+  subjects, schema titles and module docstrings, and new runtime-validation evidence carries the schema
+  id `web-ingest-gate-runtime-validation-v2`; evidence already recorded keeps its id. No behavior,
+  import package, CLI or policy schema id changes.
 - `requires-python` now reads `>=3.14,<3.15`, the owner's bound of 2026-12-25. The 3.14 floor
   stays; `uv.lock` re-resolves to `==3.14.*`, dropping the Python 3.15 resolution markers and the
   cp315 wheels except the twelve abi3-tagged `cryptography` ones, and `AGENTS.md` states the bound.
@@ -117,5 +124,5 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
   and secret scanning.
 - `VERSION` as the only version source, and the MIT License.
 
-[Unreleased]: https://github.com/HengYangDS/controlled-web-ingestion/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/HengYangDS/controlled-web-ingestion/releases/tag/v0.1.0
+[Unreleased]: https://github.com/HengYangDS/web-ingest-gate/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/HengYangDS/web-ingest-gate/releases/tag/v0.1.0

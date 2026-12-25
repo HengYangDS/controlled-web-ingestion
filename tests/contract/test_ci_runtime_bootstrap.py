@@ -71,7 +71,7 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
                 if gate.get("command", [])[:5] == ["uv", "run", "--locked", "--offline", "python"]
             },
             {
-                "controlled-web-ingestion-tests": [
+                "web-ingest-gate-tests": [
                     "uv",
                     "run",
                     "--locked",
@@ -79,7 +79,7 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
                     "python",
                     "tools/ci/run_tests.py",
                 ],
-                "controlled-web-ingestion-static": [
+                "web-ingest-gate-static": [
                     "uv",
                     "run",
                     "--locked",
@@ -87,7 +87,7 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
                     "python",
                     "tools/ci/check_source_topology.py",
                 ],
-                "controlled-web-ingestion-schemas": [
+                "web-ingest-gate-schemas": [
                     "uv",
                     "run",
                     "--locked",
@@ -95,7 +95,7 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
                     "python",
                     "tools/ci/validate_schemas.py",
                 ],
-                "controlled-web-ingestion-docs": [
+                "web-ingest-gate-docs": [
                     "uv",
                     "run",
                     "--locked",
@@ -106,7 +106,7 @@ class CiRuntimeBootstrapTests(unittest.TestCase):
             },
         )
         self.assertEqual(
-            gates["controlled-web-ingestion-ci-projection"]["command"],
+            gates["web-ingest-gate-ci-projection"]["command"],
             ["ethos", "lane", "project", "--check", "--root", "."],
         )
 

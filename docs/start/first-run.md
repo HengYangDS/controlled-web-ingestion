@@ -1,16 +1,17 @@
 ---
-subject: controlled-web-ingestion:start
+subject: web-ingest-gate:start
 role: how-to
 state: canonical
 relations:
   governed_by: docs/architecture/controlled-web-ingestion-topology.md
 ---
 
-# Controlled Web Ingestion
+# Web Ingest Gate
 
-Controlled Web Ingestion is a policy-bound ingress capability for explicitly
-authorized public web sources. It is neither a standing crawler nor a content
-store. A request proceeds only through:
+Web Ingest Gate is the admission gate and redacted-evidence contract for web
+ingestion. It admits or refuses a requested public target, route and budget and
+emits a body-redacted receipt; acquisition and extraction belong to replaceable
+adapters. It is neither a standing crawler nor a content store. A request proceeds only through:
 
 ```text
 intent -> policy -> route -> acquisition -> redacted receipt -> explicit promotion -> sinkless bridge -> evidence
@@ -31,7 +32,7 @@ not ordinary CI work.
 
 ## Read in this order
 
-1. [Position decision](../decisions/dr-0004-controlled-web-ingestion-position.md)
+1. [Position decision](../decisions/dr-0006-web-ingest-gate-position.md)
 2. [Topology](../architecture/controlled-web-ingestion-topology.md)
 3. [Contracts](../reference/contracts.md)
 4. [CLI reference](../reference/cli.md)

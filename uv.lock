@@ -411,7 +411,7 @@ wheels = [
 ]
 
 [[package]]
-name = "controlled-web-ingestion"
+name = "web-ingest-gate"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },

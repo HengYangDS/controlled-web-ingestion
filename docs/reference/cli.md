@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:cli
+subject: web-ingest-gate:cli
 role: reference
 state: canonical
 relations: {}

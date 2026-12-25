@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:start-navigation
+subject: web-ingest-gate:start-navigation
 role: index
 state: canonical
 relations: {}

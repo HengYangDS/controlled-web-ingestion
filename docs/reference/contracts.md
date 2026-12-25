@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:contracts
+subject: web-ingest-gate:contracts
 role: reference
 state: canonical
 relations: {}

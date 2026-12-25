@@ -1,5 +1,5 @@
 ---
-subject: controlled-web-ingestion:ethos-governance
+subject: web-ingest-gate:ethos-governance
 role: how-to
 state: canonical
 relations:

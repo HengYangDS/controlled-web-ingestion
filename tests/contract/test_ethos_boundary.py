@@ -10,7 +10,7 @@ class EthosAdopterBoundaryTests(unittest.TestCase):
         profile_path = root / ".ethos" / "profile.toml"
         profile = profile_path.read_text(encoding="utf-8")
         profile_data = tomllib.loads(profile)
-        self.assertIn('profile_id = "controlled-web-ingestion"', profile)
+        self.assertIn('profile_id = "web-ingest-gate"', profile)
         self.assertFalse(
             {
                 "schema_version",

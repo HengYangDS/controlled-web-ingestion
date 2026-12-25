@@ -1,8 +1,9 @@
-# Controlled Web Ingestion
+# Web Ingest Gate
 
-A policy-bound, evidence-driven ingress capability for explicitly authorized
-public web sources. It proves admission, acquires through a replaceable
-adapter, and emits only a body-redacted receipt. It is not a standing crawler,
+The admission gate and redacted-evidence contract for web ingestion. It decides
+whether a requested public target, route and budget are admissible, and emits
+only a body-redacted receipt that later systems can audit. Acquisition and
+extraction belong to replaceable adapters; it is not a standing crawler,
 content store, RAG writer or framework showcase.
 
 ```text
