@@ -10,6 +10,6 @@
 
 ## 2. Records and checks
 
-- [ ] 2.1 Record the change in `CHANGELOG.md` under `[Unreleased]`. Done when the documentation check
+- [x] 2.1 Record the change in `CHANGELOG.md` under `[Unreleased]`. Done when the documentation check
       passes.
-- [ ] 2.2 Run each command of the `check` task on the lane head. Done when every one exits 0.
+- [x] 2.2 Run each command of the `check` task on the lane head. Done when every one exits 0.
