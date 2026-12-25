@@ -12,6 +12,9 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
   stays; `uv.lock` re-resolves to `==3.14.*`, dropping the Python 3.15 resolution markers and the
   cp315 wheels except the twelve abi3-tagged `cryptography` ones, and `AGENTS.md` states the bound.
   A consumer on Python 3.15 or newer can no longer install the package; no package version changes.
+- The supply takes the newest stable releases older than 24 hours: `uv.lock` moves chardet 7.8.0,
+  httpcore2 2.18.2, httpx2 2.18.2 and regex 2026.12.23, and the GitHub Actions job installs mise
+  2026.12.16. No product behavior changes.
 - The supply takes the newest stable releases older than 24 hours: `uv.lock` moves `openai` 3.76.1. No
   product behavior changes.
 - The disposable Firecrawl topology runs Redis 8.12.2, a security release, and RabbitMQ 4.4.2, each pinned
