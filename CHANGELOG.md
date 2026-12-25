@@ -9,8 +9,9 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 ### Changed
 
 - `requires-python` now reads `>=3.14,<3.15`, the owner's bound of 2026-12-25. The 3.14 floor
-  stays; `uv.lock` re-resolves without the Python 3.15 wheels, and `AGENTS.md` states the bound.
-  No package version or product behavior changes.
+  stays; `uv.lock` re-resolves to `==3.14.*`, dropping the Python 3.15 resolution markers and the
+  cp315 wheels except the twelve abi3-tagged `cryptography` ones, and `AGENTS.md` states the bound.
+  A consumer on Python 3.15 or newer can no longer install the package; no package version changes.
 - The supply takes the newest stable releases older than 24 hours: `uv.lock` moves `openai` 3.76.1. No
   product behavior changes.
 - The disposable Firecrawl topology runs Redis 8.12.2, a security release, and RabbitMQ 4.4.2, each pinned
