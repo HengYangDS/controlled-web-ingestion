@@ -19,7 +19,9 @@ that calls the repository a broader ingress capability.
 - Tests that pin the profile id and gate ids move with them.
 - A new decision record, DR-0006, supersedes DR-0004: Web Ingest Gate is the admission gate and
   redacted-evidence contract for web ingestion. `README.md`, `AGENTS.md`, `docs/start/first-run.md`,
-  the topology document and `openspec/config.yaml` state that position.
+  the topology document, `docs/reference/research-contract.md` and `openspec/config.yaml` state that
+  position. DR-0004 keeps its body and gains the superseded status and banner that DR-0003 carries.
+- `system/policies/ingestion-policy.json` names the narrower scope in its `scope` string.
 - The runtime-validation evidence schema id becomes `web-ingest-gate-runtime-validation-v2` for new
   evidence; evidence already recorded keeps its id.
 - `CHANGELOG.md` records the rename and the position under `[Unreleased]`, and its repository links

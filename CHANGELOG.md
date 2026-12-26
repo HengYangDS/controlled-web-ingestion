@@ -18,8 +18,9 @@ All notable changes to Web Ingest Gate are recorded here. The format follows
   web ingestion, and acquisition and extraction belong to replaceable adapters. The canonical name moves
   in `pyproject.toml`, `uv.lock`, `.ethos/profile.toml` (`profile_id` and gate ids), documentation
   subjects, schema titles and module docstrings, and new runtime-validation evidence carries the schema
-  id `web-ingest-gate-runtime-validation-v2`; evidence already recorded keeps its id. No behavior,
-  import package, CLI or policy schema id changes.
+  id `web-ingest-gate-runtime-validation-v2`; evidence already recorded keeps its id. The policy's
+  `scope` string names the narrower position, and DR-0004 gains the superseded status DR-0003
+  carries. No behavior, import package, CLI or policy schema id changes.
 - `requires-python` now reads `>=3.14,<3.15`, the owner's bound of 2026-12-25. The 3.14 floor
   stays; `uv.lock` re-resolves to `==3.14.*`, dropping the Python 3.15 resolution markers and the
   cp315 wheels except the twelve abi3-tagged `cryptography` ones, and `AGENTS.md` states the bound.

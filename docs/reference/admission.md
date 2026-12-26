@@ -3,7 +3,7 @@ subject: web-ingest-gate:admission
 role: reference
 state: canonical
 relations:
-  governed_by: docs/decisions/dr-0004-controlled-web-ingestion-position.md
+  governed_by: docs/decisions/dr-0006-web-ingest-gate-position.md
   runtime: docs/reference/runtime-validation.md
 ---
 

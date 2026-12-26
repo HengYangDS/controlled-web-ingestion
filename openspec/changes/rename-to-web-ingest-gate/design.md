@@ -31,8 +31,9 @@ declarations, historical records, and neutral identifiers that only say "web ing
 1. **Historical links stay intact.** DR-0004, `docs/plans/2026-07-14-...`, `docs/history/` and
    archived Changes link `docs/architecture/controlled-web-ingestion-topology.md`. The file keeps its
    path; only its title, subject and opening position paragraph change to the new name and position.
-2. **DR-0004 is superseded, not rewritten.** DR-0006 records the new position and name, and the
-   decisions index marks DR-0004 `Superseded by DR-0006`. The old record remains as written.
+2. **DR-0004 is superseded, not rewritten.** DR-0006 records the new position and name; DR-0004's
+   body stays as written, and its status fields and superseded banner change as DR-0003's did when
+   DR-0005 superseded it. The decisions index marks DR-0004 `Superseded by DR-0006`.
 3. **Subjective front-matter subjects move to `web-ingest-gate:*`.** `research:knowledge-systems:` is
    the Research domain prefix; its leaf becomes `web-ingest-gate`.
 4. **Evidence schema id moves for new records only.** `EVIDENCE_SCHEMA` names the schema of evidence

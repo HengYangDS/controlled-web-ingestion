@@ -9,9 +9,11 @@ relations: {}
 
 ## Primary object
 
-Web Ingest Gate belongs to Research's **Knowledge Systems** domain. It
-is a controlled admission capability for bounded acquisition from approved
-public-web targets—not a standing scraper or general content-delivery service.
+Web Ingest Gate belongs to Research's **Knowledge Systems** domain. It is the
+admission gate and redacted-evidence contract for web ingestion: it decides
+whether a requested public target, route and budget are admissible and emits a
+body-redacted receipt; acquisition and extraction belong to replaceable
+adapters. It is not a standing scraper or general content-delivery service.
 
 ## Authority boundary
 

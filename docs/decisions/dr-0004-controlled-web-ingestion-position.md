@@ -3,15 +3,18 @@ subject: controlled-web-ingestion:decision:controlled-web-ingestion-position
 role: decision
 state: canonical
 decision_id: DR-0004
-decision_status: accepted
+decision_status: superseded
 date: 2026-10-14
 relations:
   current_owner:
     - ../../pyproject.toml
     - ../architecture/controlled-web-ingestion-topology.md
+  superseded_by: DR-0006
 ---
 
 # DR-0004: Controlled Web Ingestion is the repository identity
+
+> Superseded by [DR-0006](dr-0006-web-ingest-gate-position.md) on 2026-12-26. This record no longer governs.
 
 This record was numbered 0000 until 2026-10-14. Decision identities are
 positive numbers, so it took the next unused one; no other record changed.
