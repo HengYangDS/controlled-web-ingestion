@@ -8,6 +8,11 @@ All notable changes to Controlled Web Ingestion are recorded here. The format fo
 
 ### Changed
 
+- The repository runs ETHOS 0.3.0-beta.1: `.config/mise/config.toml` declares it in place of
+  0.2.0, and native `mise lock` holds it. `openspec/config.yaml` gains the paradigm's shared
+  design rule on derived measures and protected outcomes. `uv.lock` moves crawl4ai to 0.9.7,
+  rpds-py to v2026.12.2 and tokenizers to v1.0.1. No requirement of a specification changes
+  (`skip_specs`).
 - `requires-python` now reads `>=3.14,<3.15`, the owner's bound of 2026-12-25. The 3.14 floor
   stays; `uv.lock` re-resolves to `==3.14.*`, dropping the Python 3.15 resolution markers and the
   cp315 wheels except the twelve abi3-tagged `cryptography` ones, and `AGENTS.md` states the bound.
