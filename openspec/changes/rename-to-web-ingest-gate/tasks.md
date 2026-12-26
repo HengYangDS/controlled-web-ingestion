@@ -25,4 +25,4 @@
 
 - [x] 3.1 Record the change in `CHANGELOG.md` under `[Unreleased]` and update its repository links.
       Done when the documentation check passes.
-- [ ] 3.2 Run each command of the `check` task on the lane head. Done when every one exits 0.
+- [x] 3.2 Run each command of the `check` task on the lane head. Done when every one exits 0.
